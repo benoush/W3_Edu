@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import {
@@ -17,9 +17,14 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   List,
   Lock,
+  Search,
   ShieldCheck,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { Button, ButtonLink } from "./ui/Button";
 import { WalletConnectGate } from "./WalletConnectGate";
@@ -53,6 +58,57 @@ interface OutlineEntry {
   title: string;
   page: number;
   children: OutlineEntry[];
+}
+
+const ZOOM_LEVELS = [0.75, 1, 1.25, 1.5, 2] as const;
+
+function filterOutline(items: OutlineEntry[], query: string): OutlineEntry[] {
+  const needle = query.trim().toLocaleLowerCase("fr");
+  if (!needle) return items;
+
+  const filtered: OutlineEntry[] = [];
+  for (const item of items) {
+    const children = filterOutline(item.children, needle);
+    if (item.title.toLocaleLowerCase("fr").includes(needle)) {
+      filtered.push(item);
+    } else if (children.length > 0) {
+      filtered.push({ ...item, children });
+    }
+  }
+  return filtered;
+}
+
+function countEntries(items: OutlineEntry[]): number {
+  return items.reduce(
+    (total, item) => total + 1 + countEntries(item.children),
+    0
+  );
+}
+
+function expandableKeys(items: OutlineEntry[], prefix = ""): string[] {
+  const keys: string[] = [];
+  items.forEach((item, index) => {
+    const key = `${prefix}${index}`;
+    if (item.children.length > 0) {
+      keys.push(key);
+      keys.push(...expandableKeys(item.children, `${key}-`));
+    }
+  });
+  return keys;
+}
+
+function currentEntry(items: OutlineEntry[], page: number): OutlineEntry | null {
+  let best: OutlineEntry | null = null;
+  const walk = (nodes: OutlineEntry[]) => {
+    for (const item of nodes) {
+      if (item.page <= page && (best === null || item.page > best.page)) {
+        best = item;
+      }
+      walk(item.children);
+    }
+  };
+  walk(items);
+  return best;
 }
 
 function fallbackOutline(pageCount: number): OutlineEntry[] {
@@ -94,6 +150,49 @@ function activeOutlineKeys(items: OutlineEntry[], page: number): string[] {
   };
   walk(items, "");
   return keys;
+}
+
+function ZoomControls({
+  zoom,
+  onZoomIn,
+  onZoomOut,
+  onReset,
+}: {
+  zoom: number;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onReset: () => void;
+}) {
+  return (
+    <div className="inline-flex items-center gap-0.5 rounded-full border border-stone bg-white/95 p-0.5 shadow-[0_6px_18px_rgba(16,26,20,0.08)] backdrop-blur">
+      <button
+        type="button"
+        aria-label="Dézoomer"
+        disabled={zoom <= ZOOM_LEVELS[0]}
+        onClick={onZoomOut}
+        className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage/20 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-sage"
+      >
+        <ZoomOut className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        aria-label="Ajuster la page à l’écran"
+        onClick={onReset}
+        className="min-w-[50px] rounded-full px-1 py-1 text-[11px] font-medium tabular-nums text-ink/70 transition hover:bg-sage/20 focus-visible:outline-2 focus-visible:outline-sage"
+      >
+        {Math.round(zoom * 100)} %
+      </button>
+      <button
+        type="button"
+        aria-label="Zoomer"
+        disabled={zoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1]}
+        onClick={onZoomIn}
+        className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage/20 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-sage"
+      >
+        <ZoomIn className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
 }
 
 function OutlineTree({
@@ -190,6 +289,11 @@ function ProtectedReader({ status }: { status: BookStatus }) {
   const [outline, setOutline] = useState<OutlineEntry[]>([]);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [showContents, setShowContents] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState(1);
+  const [outlineQuery, setOutlineQuery] = useState("");
+  const contentsRef = useRef<HTMLElement>(null);
+  const pageFrameRef = useRef<HTMLDivElement>(null);
+  const zoom = ZOOM_LEVELS[zoomIndex];
 
   useEffect(() => {
     let active = true;
@@ -245,6 +349,21 @@ function ProtectedReader({ status }: { status: BookStatus }) {
         event.preventDefault();
         return;
       }
+      if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        setZoomIndex((value) => Math.min(value + 1, ZOOM_LEVELS.length - 1));
+        return;
+      }
+      if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        setZoomIndex((value) => Math.max(0, value - 1));
+        return;
+      }
+      if (event.key === "0") {
+        event.preventDefault();
+        setZoomIndex(1);
+        return;
+      }
       if (event.key === "ArrowRight") {
         event.preventDefault();
         setPage((value) => Math.min(value + 1, pageCount ?? value + 1));
@@ -275,6 +394,35 @@ function ProtectedReader({ status }: { status: BookStatus }) {
     [outline, page]
   );
   const activeKeySet = useMemo(() => new Set(activeKeys), [activeKeys]);
+  const visibleOutline = useMemo(
+    () => filterOutline(outline, outlineQuery),
+    [outline, outlineQuery]
+  );
+  const currentChapter = useMemo(
+    () => currentEntry(outline, page),
+    [outline, page]
+  );
+  const progress = pageCount
+    ? Math.min(100, Math.round((page / pageCount) * 100))
+    : 0;
+  const imageStyle =
+    zoom <= 1
+      ? { height: `${zoom * 100}%`, width: "auto", maxWidth: "100%" }
+      : { width: `${zoom * 100}%`, height: "auto", maxWidth: "none" };
+
+  useEffect(() => {
+    const active = contentsRef.current?.querySelector('[aria-current="page"]');
+    active?.scrollIntoView({ block: "nearest" });
+  }, [page, outlineQuery]);
+
+  useEffect(() => {
+    pageFrameRef.current?.scrollTo({ top: 0, left: 0 });
+  }, [page, zoom]);
+
+  const changeZoom = (direction: -1 | 1) =>
+    setZoomIndex((value) =>
+      Math.max(0, Math.min(ZOOM_LEVELS.length - 1, value + direction))
+    );
 
   return (
     <div
@@ -352,22 +500,84 @@ function ProtectedReader({ status }: { status: BookStatus }) {
             showContents ? "block" : "hidden"
           } lg:sticky lg:top-[5.5rem] lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto`}
         >
-          <div className="rounded-2xl border border-stone bg-white p-4">
-            <h2 className="font-display text-[15px] font-semibold">Sommaire</h2>
-            <p className="mt-1 text-[12px] text-ink/50">
-              Signets du livre · cliquez pour ouvrir
-            </p>
-            <nav className="mt-4 max-h-[55vh] overflow-y-auto pr-1 lg:max-h-[calc(100vh-12rem)]">
+          <div className="rounded-2xl border border-stone bg-white p-4 shadow-[0_10px_30px_rgba(16,26,20,0.04)]">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-[15px] font-semibold">Sommaire</h2>
+                <p className="mt-1 text-[12px] text-ink/50">
+                  {countEntries(outline)} repères · cliquez pour ouvrir
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button
+                  type="button"
+                  aria-label="Tout replier"
+                  onClick={() => setCollapsed(new Set(expandableKeys(outline)))}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-stone text-ink/55 transition hover:border-sage hover:text-ink focus-visible:outline-2 focus-visible:outline-sage"
+                >
+                  <ChevronsDownUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Tout déplier"
+                  onClick={() => setCollapsed(new Set())}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-stone text-ink/55 transition hover:border-sage hover:text-ink focus-visible:outline-2 focus-visible:outline-sage"
+                >
+                  <ChevronsUpDown className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {currentChapter && (
+              <div className="mt-4 rounded-xl border border-sage/30 bg-sage/10 p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sage-deep">
+                  En cours
+                </p>
+                <p className="mt-1 truncate text-[13px] font-medium text-ink">
+                  {currentChapter.title}
+                </p>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-sage/20">
+                  <div
+                    className="h-full rounded-full bg-sage-deep transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px] text-ink/55">
+                  Page {page} sur {pageCount ?? "…"}
+                </p>
+              </div>
+            )}
+
+            <label className="mt-4 flex items-center gap-2 rounded-full border border-stone bg-paper px-3 py-2 transition focus-within:border-sage">
+              <Search className="h-3.5 w-3.5 shrink-0 text-ink/45" />
+              <input
+                type="search"
+                value={outlineQuery}
+                onChange={(event) => setOutlineQuery(event.target.value)}
+                placeholder="Chercher un chapitre"
+                aria-label="Chercher dans le sommaire"
+                className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink/40"
+              />
+            </label>
+
+            <nav
+              ref={contentsRef}
+              className="mt-3 max-h-[52vh] overflow-y-auto pr-1 lg:max-h-[calc(100vh-19rem)]"
+            >
               <OutlineTree
-                items={outline}
+                items={visibleOutline}
                 page={page}
-                collapsed={collapsed}
+                collapsed={outlineQuery ? new Set() : collapsed}
                 activeKeys={activeKeySet}
                 onToggle={toggle}
                 onSelect={goTo}
               />
-              {outline.length === 0 && (
-                <p className="text-[13px] text-ink/55">Sommaire indisponible.</p>
+              {visibleOutline.length === 0 && (
+                <p className="px-2 py-3 text-[13px] text-ink/55">
+                  {outlineQuery
+                    ? "Aucun chapitre trouvé."
+                    : "Sommaire indisponible."}
+                </p>
               )}
             </nav>
           </div>
@@ -375,31 +585,55 @@ function ProtectedReader({ status }: { status: BookStatus }) {
 
         <section className="min-w-0">
           {error && <p className="mb-3 text-[13px] text-revoked">{error}</p>}
-          <div className="relative flex h-[calc(100vh-10.5rem)] min-h-[420px] items-center justify-center overflow-hidden rounded-2xl border border-stone bg-white px-3 py-3 shadow-[0_18px_48px_rgba(16,26,20,0.07)] sm:px-5 sm:py-5">
+          <div className="relative">
+            <div
+              ref={pageFrameRef}
+              className={`flex h-[calc(100vh-10.5rem)] min-h-[420px] overflow-auto rounded-2xl border border-stone bg-white px-3 py-3 shadow-[0_18px_48px_rgba(16,26,20,0.07)] sm:px-5 sm:py-5 ${
+                zoom > 1 ? "items-start" : "items-center"
+              }`}
+            >
+              <div
+                className={`flex w-full ${
+                  zoom > 1 ? "justify-start" : "justify-center"
+                }`}
+              >
+                {/* La source PDF n'est jamais exposée : seule la page rendue est servie. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  key={page}
+                  src={`/api/book/page/${page}`}
+                  alt={`Page ${page} du livre 3W, UN BITCOIN`}
+                  style={imageStyle}
+                  onLoad={() => {
+                    setImageLoading(false);
+                    setError(null);
+                  }}
+                  onError={() => {
+                    setImageLoading(false);
+                    setError("La page n’a pas pu être chargée.");
+                  }}
+                  className={`h-auto max-w-none select-none object-contain transition-opacity duration-200 ${
+                    imageLoading ? "opacity-0" : "opacity-100"
+                  }`}
+                  draggable={false}
+                />
+              </div>
+            </div>
             {imageLoading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-[13px] text-ink/50">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-white/70 text-[13px] text-ink/50">
                 Chargement de la page…
               </div>
             )}
-            {/* La source PDF n'est jamais exposée : seule la page rendue est servie. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={page}
-              src={`/api/book/page/${page}`}
-              alt={`Page ${page} du livre 3W, UN BITCOIN`}
-              onLoad={() => {
-                setImageLoading(false);
-                setError(null);
-              }}
-              onError={() => {
-                setImageLoading(false);
-                setError("La page n’a pas pu être chargée.");
-              }}
-              className={`max-h-full max-w-full object-contain select-none transition-opacity duration-200 ${
-                imageLoading ? "opacity-0" : "opacity-100"
-              }`}
-              draggable={false}
-            />
+            <div className="pointer-events-none absolute bottom-3 right-3 z-10">
+              <div className="pointer-events-auto">
+                <ZoomControls
+                  zoom={zoom}
+                  onZoomIn={() => changeZoom(1)}
+                  onZoomOut={() => changeZoom(-1)}
+                  onReset={() => setZoomIndex(1)}
+                />
+              </div>
+            </div>
           </div>
           <div className="mt-3 flex items-center justify-between gap-3">
             <Button
@@ -411,7 +645,7 @@ function ProtectedReader({ status }: { status: BookStatus }) {
               Précédent
             </Button>
             <p className="hidden text-[12px] text-ink/50 sm:block">
-              Flèches ← → pour changer de page
+              ← → pages · + − zoom · 0 ajuster
             </p>
             <Button
               disabled={pageCount != null && page >= pageCount}
