@@ -15,12 +15,17 @@ import {
   GraduationCap,
   Layers,
   Loader2,
+  Languages,
+  Moon,
   RefreshCw,
   ShieldCheck,
+  Sun,
   User,
   Users,
 } from "lucide-react";
 import { usePlatform } from "./SolanaWalletProvider";
+import { useAppPreferences } from "./AppPreferences";
+import { translate } from "@/lib/i18n";
 
 const WalletMultiButton = dynamic(
   async () =>
@@ -42,6 +47,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { connection } = useConnection();
   const { publicKey, connected } = useWallet();
   const { role, setRole } = usePlatform();
+  const { language, setLanguage, theme, setTheme } = useAppPreferences();
+  const t = (text: string) => translate(text, language);
 
   const [balanceSol, setBalanceSol] = useState<number | null>(null);
   const [loadingBalance, setLoadingBalance] = useState(false);
@@ -105,14 +112,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-sm sm:text-base tracking-tight text-white group-hover:text-emerald-300 transition">
-                  3W Plateforme Édu
+                  {t("3W Plateforme Édu")}
                 </span>
                 <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                   SOLANA DEVNET
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 hidden sm:block">
-                Orientation Web3 • 3W, UN BITCOIN • Certificats Solana
+                {t("Orientation Web3 • 3W, UN BITCOIN • Certificats Solana")}
               </p>
             </div>
           </Link>
@@ -135,13 +142,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLanguage(language === "fr" ? "en" : "fr")}
+              aria-label={t("Changer la langue")}
+              title={language === "fr" ? t("Passer en anglais") : t("Passer en français")}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-700 px-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+            >
+              <Languages className="h-4 w-4" />
+              {language.toUpperCase()}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              aria-label={t(theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre")}
+              title={t(theme === "dark" ? "Mode clair" : "Mode sombre")}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 text-slate-200 transition hover:bg-slate-800"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
             <WalletMultiButton />
           </div>
         </div>
@@ -162,7 +192,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     }`}
                   >
                     <User className="w-3 h-3" />
-                    Apprenant
+                    {t("Apprenant")}
                   </button>
                   <button
                     type="button"
@@ -174,7 +204,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     }`}
                   >
                     <Users className="w-3 h-3" />
-                    Formateur d&apos;école
+                    {t("Formateur d'école")}
                   </button>
                 </div>
 
@@ -189,7 +219,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     type="button"
                     onClick={refreshBalance}
                     disabled={loadingBalance}
-                    title="Actualiser le solde Devnet"
+                    title={t("Actualiser le solde Devnet")}
                     className="text-slate-400 hover:text-white cursor-pointer"
                   >
                     <RefreshCw
@@ -202,7 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2">
                 {airdropNotice && (
                   <span className="text-emerald-300 hidden sm:inline">
-                    {airdropNotice}
+                    {t(airdropNotice)}
                   </span>
                 )}
                 <button
@@ -216,7 +246,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ) : (
                     <Coins className="w-3 h-3" />
                   )}
-                  Airdrop 1 SOL (Devnet)
+                  {t("Airdrop 1 SOL (Devnet)")}
                 </button>
               </div>
             </div>
@@ -232,13 +262,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
           <div className="space-y-1">
             <p className="text-slate-200 font-semibold">
-              Plateforme d&apos;orientation Web3 &amp; Certificats Solana —
-              Autour de « 3W, UN BITCOIN » (AGODO Koffi Vergès)
+              {t("Plateforme d’orientation Web3 & Certificats Solana — Autour de « 3W, UN BITCOIN » (AGODO Koffi Vergès)")}
             </p>
             <p>
-              Contenu éducatif uniquement — pas un conseil en investissement.
-              Les certificats Solana ne sont pas des diplômes d&apos;État ; leur
-              authenticité se vérifie sur{" "}
+              {t("Contenu éducatif uniquement — pas un conseil en investissement. Les certificats Solana ne sont pas des diplômes d’État ; leur authenticité se vérifie sur")}{" "}
               <Link
                 href="/verifier"
                 className="text-emerald-300 hover:underline"
@@ -250,10 +277,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link href="/verifier" className="hover:text-white transition">
-              Vérifier un certificat
+              {t("Vérifier un certificat")}
             </Link>
             <Link href="/entreprises" className="hover:text-white transition">
-              Consultation entreprises
+              {t("Consultation entreprises")}
             </Link>
             <a
               href="https://www.3wunbitcoin.com"

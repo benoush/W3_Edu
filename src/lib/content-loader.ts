@@ -187,6 +187,7 @@ export interface DefiModulePlan {
     titre: string;
     url: string;
   }>;
+  contenu_en?: string;
 }
 
 export interface DefiPlanData {
@@ -254,7 +255,9 @@ export async function loadDefiPlan(): Promise<DefiPlanData> {
         mod.fichier
       );
       const contenu = await fs.readFile(mdPath, "utf-8");
-      return { ...mod, contenu };
+      const englishPath = mdPath.replace(/\.md$/, "-en.md");
+      const contenu_en = await fs.readFile(englishPath, "utf-8");
+      return { ...mod, contenu, contenu_en };
     })
   );
 

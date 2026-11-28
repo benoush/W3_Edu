@@ -35,6 +35,8 @@ import {
 } from "@/lib/certificate-pdf";
 import { usePlatform } from "./SolanaWalletProvider";
 import { WalletConnectGate } from "./WalletConnectGate";
+import { useAppPreferences } from "./AppPreferences";
+import { translate } from "@/lib/i18n";
 
 interface PublicExamQuestion {
   id: string;
@@ -93,6 +95,8 @@ export function CertificatesHub({
   initialTab,
   initialPendingId,
 }: CertificatesHubProps) {
+  const { language } = useAppPreferences();
+  const t = (text: string) => translate(text, language);
   const { connection } = useConnection();
   const { publicKey, connected, sendTransaction, signMessage } = useWallet();
   const { role, isBookCompleted } = usePlatform();
@@ -246,7 +250,7 @@ export function CertificatesHub({
     if (!publicKey) return;
     if (answeredCount < exam.questions.length) {
       setError(
-        `Répondez aux ${exam.questions.length} questions avant de valider (${answeredCount}/${exam.questions.length} répondues).`
+        t(`Répondez aux ${exam.questions.length} questions avant de valider (${answeredCount}/${exam.questions.length} répondues).`)
       );
       return;
     }
@@ -263,11 +267,11 @@ export function CertificatesHub({
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Erreur lors de la correction.");
+        throw new Error(t(data.error || "Erreur lors de la correction."));
       }
       setExamResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur de correction.");
+      setError(t(err instanceof Error ? err.message : "Erreur de correction."));
     } finally {
       setGrading(false);
     }
@@ -674,17 +678,13 @@ export function CertificatesHub({
           <div className="space-y-2.5 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
               <Award className="w-3.5 h-3.5" />
-              Certificats sur Solana • Metaplex Core Soulbound + Irys/Arweave
+              {t("Certificats sur Solana • Metaplex Core Soulbound + Irys/Arweave")}
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Établir un certificat vérifiable (5 $ en SOL)
+              {t("Établir un certificat vérifiable (5 $ en SOL)")}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Le quiz d&apos;orientation ne délivre pas de certificat. Deux
-              émissions seulement : <strong>examen du livre</strong> (28/30
-              minimum) ou <strong>école du numérique</strong> (double signature
-              formateur + apprenant). Ce n&apos;est pas un diplôme d&apos;État :
-              la preuve publique reste la page{" "}
+              {t("Le quiz d'orientation ne délivre pas de certificat. Deux émissions seulement : examen du livre (28/30 minimum) ou école du numérique (double signature formateur + apprenant). Ce n'est pas un diplôme d'État : la preuve publique reste la page")}{" "}
               <Link href="/verifier" className="text-emerald-300 underline">
                 /verifier
               </Link>
@@ -695,7 +695,7 @@ export function CertificatesHub({
           <div className="rounded-2xl border border-purple-500/30 bg-slate-950/80 p-4 min-w-[240px] space-y-1.5 shrink-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
               <Coins className="w-3.5 h-3.5" />
-              Tarif émission (cours live)
+              {t("Tarif émission (cours live)")}
             </p>
             <p className="text-xl font-extrabold text-white font-mono">
               5,00 $ ≈{" "}
@@ -704,7 +704,7 @@ export function CertificatesHub({
             <p className="text-[11px] text-slate-400">
               {solQuote
                 ? `1 SOL = ${solQuote.solUsd} $ (${solQuote.source}) • Devnet`
-                : "Calcul en cours..."}
+                : t("Calcul en cours...")}
             </p>
           </div>
         </section>
@@ -724,7 +724,7 @@ export function CertificatesHub({
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            Cas 1 : Examen du livre (30 questions)
+            {t("Cas 1 : Examen du livre (30 questions)")}
           </button>
 
           <button
@@ -740,7 +740,7 @@ export function CertificatesHub({
             }`}
           >
             <School className="w-4 h-4" />
-            Cas 2 : École du numérique (double signature)
+            {t("Cas 2 : École du numérique (double signature)")}
             {combinedPending.length > 0 && (
               <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/25 text-amber-200">
                 {combinedPending.length}
@@ -761,7 +761,7 @@ export function CertificatesHub({
             }`}
           >
             <GraduationCap className="w-4 h-4" />
-            Mes certificats ({myCertificates.length})
+            {t("Mes certificats")} ({myCertificates.length})
           </button>
         </div>
 
@@ -769,14 +769,14 @@ export function CertificatesHub({
         {busyMessage && (
           <div className="rounded-2xl border border-purple-500/35 bg-purple-500/10 p-4 flex items-center gap-3 text-sm text-purple-100">
             <Loader2 className="w-5 h-5 text-purple-300 animate-spin shrink-0" />
-            <span>{busyMessage}</span>
+            <span>{t(busyMessage)}</span>
           </div>
         )}
 
         {error && (
           <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4 flex items-start gap-2.5 text-sm text-rose-200">
             <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-            <span>{error}</span>
+            <span>{t(error)}</span>
           </div>
         )}
 
@@ -785,7 +785,7 @@ export function CertificatesHub({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-emerald-300 font-bold">
                 <CheckCircle2 className="w-5 h-5" />
-                Certificat émis et vérifiable sur Solana Devnet !
+                {t("Certificat émis et vérifiable sur Solana Devnet !")}
               </div>
               <span className="font-mono text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">
                 {freshCert.id}
@@ -796,7 +796,7 @@ export function CertificatesHub({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`/api/certificates/${encodeURIComponent(freshCert.id)}/image`}
-                alt={`Certificat ${freshCert.id}`}
+                alt={`${t("Certificat")} ${freshCert.id}`}
                 className="w-full h-auto block"
               />
             </div>
@@ -813,7 +813,7 @@ export function CertificatesHub({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                Télécharger PDF (CV / LinkedIn)
+                {t("Télécharger PDF (CV / LinkedIn)")}
               </button>
 
               <Link
@@ -821,7 +821,7 @@ export function CertificatesHub({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/35 transition"
               >
                 <ShieldCheck className="w-4 h-4" />
-                Ouvrir la page /verifier
+                {t("Ouvrir la page /verifier")}
               </Link>
 
               {freshCert.txSignature && (
@@ -831,7 +831,7 @@ export function CertificatesHub({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
                 >
-                  Solana Explorer (Tx)
+                  {t("Solana Explorer (Tx)")}
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
@@ -860,14 +860,11 @@ export function CertificatesHub({
                   <Lock className="w-6 h-6 text-amber-300 shrink-0 mt-0.5" />
                   <div className="space-y-2">
                     <h2 className="text-xl font-bold text-white">
-                      L&apos;examen du livre s&apos;ouvre après la lecture de{" "}
-                      <em>3W, UN BITCOIN</em>
+                          {t("L'examen du livre s'ouvre après la lecture de")}{" "}
+                          <em>3W, UN BITCOIN</em>
                     </h2>
                     <p className="text-sm text-amber-100/90 leading-relaxed">
-                      Conformément aux règles de la plateforme, l&apos;examen de
-                      30 questions n&apos;est proposé qu&apos;après avoir
-                      parcouru les 7 blocs du livre en lecture seule (jamais
-                      après le quiz d&apos;orientation).
+                      {t("Conformément aux règles de la plateforme, l'examen de 30 questions n'est proposé qu'après avoir parcouru les 7 blocs du livre en lecture seule (jamais après le quiz d'orientation).")}
                     </p>
                   </div>
                 </div>
@@ -876,7 +873,7 @@ export function CertificatesHub({
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-slate-950 bg-amber-300 hover:bg-amber-200 transition"
                 >
                   <BookOpen className="w-4 h-4" />
-                  Lire 3W, UN BITCOIN (lecture seule)
+                  {t("Lire 3W, UN BITCOIN (lecture seule)")}
                 </Link>
               </div>
             ) : !examResult ? (
@@ -884,16 +881,15 @@ export function CertificatesHub({
                 <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-bold text-white">
-                      {exam.meta.nom}
+                      {t(exam.meta.nom)}
                     </h2>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      {exam.meta.nombre_questions} questions à choix unique •
-                      Réussite : <strong>{exam.meta.reussite}</strong> • Examen
-                      gratuit et recommençable.
+                      {exam.meta.nombre_questions} {t("questions à choix unique")} •
+                      {t("Réussite :")} <strong>{t(exam.meta.reussite)}</strong> • {t("Examen gratuit et recommençable.")}
                     </p>
                   </div>
                   <span className="font-mono text-xs px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/30">
-                    {answeredCount} / {exam.questions.length} répondues
+                    {answeredCount} / {exam.questions.length} {t("répondues")}
                   </span>
                 </div>
 
@@ -908,10 +904,10 @@ export function CertificatesHub({
                           <span className="text-purple-300 font-mono mr-2">
                             {idx + 1}.
                           </span>
-                          {q.texte}
+                          {t(q.texte)}
                         </p>
                         <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">
-                          {q.theme}
+                          {t(q.theme)}
                         </span>
                       </div>
 
@@ -940,7 +936,7 @@ export function CertificatesHub({
                                 }
                                 className="mt-1 accent-emerald-400"
                               />
-                              <span>{opt.label}</span>
+                              <span>{t(opt.label)}</span>
                             </label>
                           );
                         })}
@@ -951,9 +947,8 @@ export function CertificatesHub({
 
                 <div className="sticky bottom-4 z-10 rounded-2xl border border-slate-700 bg-slate-950/90 backdrop-blur-md p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
                   <p className="text-xs text-slate-300">
-                    Progression : <strong>{answeredCount}</strong> /{" "}
-                    {exam.questions.length} questions — Aucun paiement requis
-                    pour soumettre l&apos;examen.
+                    {t("Progression :")} <strong>{answeredCount}</strong> /{" "}
+                    {exam.questions.length} {t("questions — Aucun paiement requis pour soumettre l'examen.")}
                   </p>
                   <button
                     type="submit"
@@ -965,7 +960,7 @@ export function CertificatesHub({
                     ) : (
                       <CheckCircle2 className="w-4 h-4" />
                     )}
-                    Corriger mes 30 réponses
+                    {t("Corriger mes 30 réponses")}
                   </button>
                 </div>
               </form>
@@ -977,18 +972,18 @@ export function CertificatesHub({
                     {examResult.passed ? (
                       <div className="inline-flex items-center gap-2 text-emerald-300 font-bold text-sm">
                         <CheckCircle2 className="w-5 h-5" />
-                        Examen réussi ! Seuil atteint ({examResult.passingScore}
-                        /{examResult.totalQuestions} minimum)
+                        {t("Examen réussi ! Seuil atteint")} ({examResult.passingScore}
+                        /{examResult.totalQuestions} {t("minimum")})
                       </div>
                     ) : (
                       <div className="inline-flex items-center gap-2 text-rose-300 font-bold text-sm">
                         <XCircle className="w-5 h-5" />
-                        Échec — Il faut au moins {examResult.passingScore}{" "}
-                        bonnes réponses sur {examResult.totalQuestions}
+                        {t("Échec — Il faut au moins")} {examResult.passingScore}{" "}
+                        {t("bonnes réponses sur")} {examResult.totalQuestions}
                       </div>
                     )}
                     <h2 className="text-3xl font-extrabold text-white font-mono">
-                      Score : {examResult.score} / {examResult.totalQuestions}
+                      {t("Score :")} {examResult.score} / {examResult.totalQuestions}
                     </h2>
                   </div>
 
@@ -1002,7 +997,7 @@ export function CertificatesHub({
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    Recommencer l&apos;examen
+                    {t("Recommencer l'examen")}
                   </button>
                 </div>
 
@@ -1033,16 +1028,14 @@ export function CertificatesHub({
                 {!examResult.passed ? (
                   <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <p className="text-xs sm:text-sm text-slate-300">
-                      Vous pouvez relire librement <em>3W, UN BITCOIN</em> et
-                      retenter l&apos;examen autant de fois que nécessaire sans
-                      aucun frais.
+                      {t("Vous pouvez relire librement")} <em>3W, UN BITCOIN</em> {t("et retenter l'examen autant de fois que nécessaire sans aucun frais.")}
                     </p>
                     <Link
                       href="/livre"
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/35 shrink-0"
                     >
                       <BookOpen className="w-4 h-4" />
-                      Relire le livre
+                      {t("Relire le livre")}
                     </Link>
                   </div>
                 ) : (
@@ -1052,12 +1045,10 @@ export function CertificatesHub({
                   >
                     <div className="space-y-1">
                       <h3 className="text-lg font-bold text-white">
-                        Établir le certificat — Lecture et examen de 3W, UN
-                        BITCOIN
+                        {t("Établir le certificat — Lecture et examen de 3W, UN BITCOIN")}
                       </h3>
                       <p className="text-xs text-slate-300">
-                        Organisme : <strong>Plateforme 3W</strong> • Formateur /
-                        Auteur : <strong>AGODO Koffi Vergès</strong> • Prix :{" "}
+                        {t("Organisme :")} <strong>Plateforme 3W</strong> • {t("Formateur / Auteur :")} <strong>AGODO Koffi Vergès</strong> • {t("Prix :")}{" "}
                         <strong>
                           5 $ en SOL (
                           {solQuote
@@ -1065,15 +1056,14 @@ export function CertificatesHub({
                             : "..."}
                           )
                         </strong>
-                        . Votre wallet signera le résumé, puis enverra le
-                        paiement et l&apos;émission en une transaction.
+                        . {t("Votre wallet signera le résumé, puis enverra le paiement et l'émission en une transaction.")}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-200">
-                          Nom complet de l&apos;apprenant *
+                          {t("Nom complet de l'apprenant *")}
                         </label>
                         <input
                           type="text"
@@ -1087,7 +1077,7 @@ export function CertificatesHub({
 
                       <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-200">
-                          E-mail (facultatif — jamais affiché en entier)
+                          {t("E-mail (facultatif — jamais affiché en entier)")}
                         </label>
                         <input
                           type="email"
@@ -1105,7 +1095,7 @@ export function CertificatesHub({
                       className="w-full py-3.5 px-5 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-purple-400 via-fuchsia-300 to-emerald-300 hover:brightness-105 disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <FileSignature className="w-4 h-4" />
-                      Établir le certificat (Signer + Payer 5 $ en SOL)
+                      {t("Établir le certificat (Signer + Payer 5 $ en SOL)")}
                     </button>
                   </form>
                 )}
@@ -1122,13 +1112,11 @@ export function CertificatesHub({
               <div className="space-y-1">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <School className="w-5 h-5 text-purple-400" />
-                  1. Formateur d&apos;école : créer &amp; signer
+                  {t("1. Formateur d'école : créer & signer")}
                 </h2>
                 <p className="text-xs text-slate-400">
                   Votre wallet connecté ({shorten(publicKey?.toBase58())})
-                  signera en tant que <strong>formateur</strong>.
-                  L&apos;apprenant devra ensuite contresigner avec son propre
-                  wallet avant le paiement des 5 $ en SOL et l&apos;émission.
+                  {t("signera en tant que formateur. L'apprenant devra ensuite contresigner avec son propre wallet avant le paiement des 5 $ en SOL et l'émission.")}
                 </p>
               </div>
 
@@ -1136,7 +1124,7 @@ export function CertificatesHub({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-300">
-                      Nom de l&apos;école / organisme *
+                      {t("Nom de l'école / organisme *")}
                     </label>
                     <input
                       type="text"
@@ -1149,7 +1137,7 @@ export function CertificatesHub({
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-300">
-                      Nom du formateur *
+                      {t("Nom du formateur *")}
                     </label>
                     <input
                       type="text"
@@ -1164,7 +1152,7 @@ export function CertificatesHub({
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-300">
-                    Intitulé de la formation *
+                    {t("Intitulé de la formation *")}
                   </label>
                   <input
                     type="text"
@@ -1175,15 +1163,14 @@ export function CertificatesHub({
                     className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
                   />
                   <p className="text-[11px] text-slate-500">
-                    Une école ne peut pas émettre le certificat du livre « 3W,
-                    UN BITCOIN » à la place de l&apos;examen.
+                    {t("Une école ne peut pas émettre le certificat du livre « 3W, UN BITCOIN » à la place de l'examen.")}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-300">
-                      Date de début *
+                      {t("Date de début *")}
                     </label>
                     <input
                       type="date"
@@ -1195,7 +1182,7 @@ export function CertificatesHub({
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-300">
-                      Date de fin *
+                      {t("Date de fin *")}
                     </label>
                     <input
                       type="date"
@@ -1210,7 +1197,7 @@ export function CertificatesHub({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-300">
-                      Nom de l&apos;apprenant *
+                      {t("Nom de l'apprenant *")}
                     </label>
                     <input
                       type="text"
@@ -1223,7 +1210,7 @@ export function CertificatesHub({
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-300">
-                      Qui paie les 5 $ en SOL ? *
+                      {t("Qui paie les 5 $ en SOL ? *")}
                     </label>
                     <select
                       value={schoolPayerRole}
@@ -1235,10 +1222,10 @@ export function CertificatesHub({
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
                     >
                       <option value="apprenant">
-                        Wallet de l&apos;apprenant (5 $ en SOL)
+                        {t("Wallet de l'apprenant (5 $ en SOL)")}
                       </option>
                       <option value="ecole">
-                        Wallet de l&apos;école / formateur (5 $ en SOL)
+                        {t("Wallet de l'école / formateur (5 $ en SOL)")}
                       </option>
                     </select>
                   </div>
@@ -1246,7 +1233,7 @@ export function CertificatesHub({
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-300">
-                    Adresse wallet Solana de l&apos;apprenant *
+                    {t("Adresse wallet Solana de l'apprenant *")}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1263,10 +1250,10 @@ export function CertificatesHub({
                         onClick={() =>
                           setSchoolLearnerWallet(publicKey.toBase58())
                         }
-                        title="Utiliser mon wallet actuel (mode démo rapide)"
+                        title={t("Utiliser mon wallet actuel (mode démo rapide)")}
                         className="px-2.5 py-2 rounded-xl text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0 cursor-pointer"
                       >
-                        Mon wallet
+                        {t("Mon wallet")}
                       </button>
                     )}
                   </div>
@@ -1274,7 +1261,7 @@ export function CertificatesHub({
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-300">
-                    E-mail de contact de l&apos;école (facultatif)
+                    {t("E-mail de contact de l'école (facultatif)")}
                   </label>
                   <input
                     type="email"
@@ -1291,7 +1278,7 @@ export function CertificatesHub({
                   className="w-full py-3 px-4 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-purple-400 to-emerald-300 hover:brightness-105 disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <FileSignature className="w-4 h-4" />
-                  Signer en tant que formateur &amp; créer le dossier
+                  {t("Signer en tant que formateur & créer le dossier")}
                 </button>
               </form>
             </section>
@@ -1301,12 +1288,10 @@ export function CertificatesHub({
               <div className="space-y-1">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                  2. Contresignature apprenant &amp; émission (5 $ en SOL)
+                  {t("2. Contresignature apprenant & émission (5 $ en SOL)")}
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Collez l&apos;identifiant d&apos;un dossier transmis par votre
-                  école, ou sélectionnez un certificat en attente lié à votre
-                  wallet.
+                  {t("Collez l'identifiant d'un dossier transmis par votre école, ou sélectionnez un certificat en attente lié à votre wallet.")}
                 </p>
               </div>
 
@@ -1323,14 +1308,13 @@ export function CertificatesHub({
                   onClick={() => fetchPendingById(lookupPendingId)}
                   className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 cursor-pointer"
                 >
-                  Charger
+                  {t("Charger")}
                 </button>
               </div>
 
               {combinedPending.length === 0 ? (
                 <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-6 text-center text-xs text-slate-400">
-                  Aucun certificat d&apos;école en attente pour ce wallet. Créez
-                  un dossier à gauche ou collez un identifiant{" "}
+                  {t("Aucun certificat d'école en attente pour ce wallet. Créez un dossier à gauche ou collez un identifiant")}{" "}
                   <code>CERT-...</code> ci-dessus.
                 </div>
               ) : (
@@ -1369,37 +1353,37 @@ export function CertificatesHub({
                             }`}
                           >
                             {hasBothSignatures
-                              ? "2/2 signatures prêtes"
-                              : "1/2 Attente apprenant"}
+                              ? t("2/2 signatures prêtes")
+                              : t("1/2 Attente apprenant")}
                           </span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                           <div className="rounded-xl bg-slate-900 p-2.5 border border-slate-800">
                             <p className="text-slate-400">
-                              Formateur :{" "}
+                              {t("Formateur :")}{" "}
                               <strong className="text-white">
                                 {cert.trainerName}
                               </strong>
                             </p>
                             <p className="font-mono text-emerald-300 mt-0.5">
-                              ✓ Signé ({shorten(cert.trainerSignature, 6, 4)})
+                              ✓ {t("Signé")} ({shorten(cert.trainerSignature, 6, 4)})
                             </p>
                           </div>
                           <div className="rounded-xl bg-slate-900 p-2.5 border border-slate-800">
                             <p className="text-slate-400">
-                              Apprenant :{" "}
+                              {t("Apprenant :")}{" "}
                               <strong className="text-white">
                                 {cert.learnerName}
                               </strong>
                             </p>
                             {cert.learnerSignature ? (
                               <p className="font-mono text-emerald-300 mt-0.5">
-                                ✓ Signé ({shorten(cert.learnerSignature, 6, 4)})
+                                ✓ {t("Signé")} ({shorten(cert.learnerSignature, 6, 4)})
                               </p>
                             ) : (
                               <p className="text-amber-300 mt-0.5">
-                                En attente de signature (
+                                {t("En attente de signature")} (
                                 {shorten(cert.walletAddress, 4, 4)})
                               </p>
                             )}
@@ -1408,11 +1392,11 @@ export function CertificatesHub({
 
                         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
                           <span>
-                            Paiement (5 $ en SOL) à la charge de :{" "}
+                            {t("Paiement (5 $ en SOL) à la charge de :")}{" "}
                             <strong className="text-white">
                               {cert.payerRole === "ecole"
-                                ? "L'école (wallet formateur)"
-                                : "L'apprenant (wallet apprenant)"}
+                                ? t("L'école (wallet formateur)")
+                                : t("L'apprenant (wallet apprenant)")}
                             </strong>
                           </span>
                           <button
@@ -1422,8 +1406,8 @@ export function CertificatesHub({
                           >
                             <Copy className="w-3 h-3" />
                             {copiedId === cert.id
-                              ? "Lien copié !"
-                              : "Copier lien apprenant"}
+                              ? t("Lien copié !")
+                              : t("Copier lien apprenant")}
                           </button>
                         </div>
 
@@ -1436,15 +1420,14 @@ export function CertificatesHub({
                               onClick={() => handleLearnerCountersign(cert)}
                               className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition cursor-pointer"
                             >
-                              Signer en tant qu&apos;apprenant
+                              {t("Signer en tant qu'apprenant")}
                             </button>
                           )}
 
                           {!cert.learnerSignature && !isLearner && (
                             <p className="text-[11px] text-amber-200">
-                              Partagez le lien ci-dessus à l&apos;apprenant pour
-                              qu&apos;il connecte son wallet (
-                              {shorten(cert.walletAddress)}) et signe le résumé.
+                              {t("Partagez le lien ci-dessus à l'apprenant pour qu'il connecte son wallet")} (
+                              {shorten(cert.walletAddress)}) {t("et signe le résumé.")}
                             </p>
                           )}
 
@@ -1455,21 +1438,20 @@ export function CertificatesHub({
                               onClick={() => handlePayAndMintSchoolCert(cert)}
                               className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-purple-400 to-emerald-300 hover:brightness-105 transition cursor-pointer"
                             >
-                              Payer 5 $ en SOL (
+                              {t("Payer 5 $ en SOL")} (
                               {solQuote
                                 ? `≈ ${solQuote.amountSol.toFixed(4)} SOL`
                                 : "..."}
-                              ) &amp; émettre le certificat
+                              ) {t("& émettre le certificat")}
                             </button>
                           )}
 
                           {hasBothSignatures && !isPayer && (
                             <p className="text-[11px] text-emerald-200">
-                              Les deux signatures sont validées ! En attente du
-                              paiement de 5 $ en SOL par{" "}
+                              {t("Les deux signatures sont validées ! En attente du paiement de 5 $ en SOL par")}{" "}
                               {cert.payerRole === "ecole"
-                                ? "le wallet de l'école"
-                                : "le wallet de l'apprenant"}
+                                ? t("le wallet de l'école")
+                                : t("le wallet de l'apprenant")}
                               .
                             </p>
                           )}
@@ -1488,7 +1470,7 @@ export function CertificatesHub({
           <section className="space-y-4">
             {myCertificates.length === 0 ? (
               <div className="rounded-3xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-400">
-                Aucun certificat émis associé à votre wallet pour le moment.
+                {t("Aucun certificat émis associé à votre wallet pour le moment.")}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1522,8 +1504,8 @@ export function CertificatesHub({
                               }`}
                             >
                               {cert.status === "revoked"
-                                ? `RÉVOQUÉ (${(cert.revokedAt || "").slice(0, 10)})`
-                                : "VALIDE"}
+                                ? `${t("RÉVOQUÉ")} (${(cert.revokedAt || "").slice(0, 10)})`
+                                : t("VALIDE")}
                             </span>
                           </div>
                           <h3 className="text-base font-bold text-white mt-1">
@@ -1569,7 +1551,7 @@ export function CertificatesHub({
                           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
-                          Vérifier
+                          {t("Vérifier")}
                         </Link>
 
                         {cert.txSignature && (
@@ -1591,7 +1573,7 @@ export function CertificatesHub({
                             className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35 transition cursor-pointer ml-auto"
                           >
                             <ShieldAlert className="w-3.5 h-3.5" />
-                            Révoquer
+                            {t("Révoquer")}
                           </button>
                         )}
                       </div>

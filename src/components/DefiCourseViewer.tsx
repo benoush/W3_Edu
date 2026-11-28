@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import type { DefiPlanData } from "@/lib/content-loader";
 import { WalletConnectGate } from "./WalletConnectGate";
+import { useAppPreferences } from "./AppPreferences";
+import { translate } from "@/lib/i18n";
 
 interface DefiCourseViewerProps {
   plan: DefiPlanData;
@@ -21,7 +23,7 @@ interface DefiCourseViewerProps {
 /**
  * Rendu inline simple pour **gras**, *italique* et liens https://...
  */
-function renderInlineText(text: string): React.ReactNode[] {
+function renderInlineText(text: string, language: "fr" | "en"): React.ReactNode[] {
   const tokenRegex = /(\*\*[^*]+\*\*|\*[^*]+\*|https?:\/\/[^\s)]+)/g;
   const parts = text.split(tokenRegex);
 
@@ -29,14 +31,14 @@ function renderInlineText(text: string): React.ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <strong key={idx} className="text-white font-semibold">
-          {part.slice(2, -2)}
+          {translate(part.slice(2, -2), language)}
         </strong>
       );
     }
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
       return (
         <em key={idx} className="text-slate-200 italic">
-          {part.slice(1, -1)}
+          {translate(part.slice(1, -1), language)}
         </em>
       );
     }
@@ -53,7 +55,7 @@ function renderInlineText(text: string): React.ReactNode[] {
         </a>
       );
     }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
+    return <React.Fragment key={idx}>{translate(part, language)}</React.Fragment>;
   });
 }
 
@@ -62,10 +64,18 @@ function renderInlineText(text: string): React.ReactNode[] {
  * (titres, paragraphes, listes à puces, listes numérotées et tableaux GFM).
  * Coupe la section finale « ## Aller plus loin » puisqu'elle est affichée via le bouton dédié `plan.bouton.label`.
  */
-function LessonMarkdown({ content }: { content: string }) {
+function LessonMarkdown({
+  content,
+  language,
+}: {
+  content: string;
+  language: "fr" | "en";
+}) {
   const cleaned = content.replace(/\r\n/g, "\n");
   // Coupe la section finale "## Aller plus loin" pour l'afficher dans le bouton dédié selon `consigne_devs`
-  const splitIdx = cleaned.indexOf("\n## Aller plus loin");
+  const furtherHeading =
+    language === "en" ? "\n## Go further" : "\n## Aller plus loin";
+  const splitIdx = cleaned.indexOf(furtherHeading);
   const mainBody = splitIdx >= 0 ? cleaned.slice(0, splitIdx) : cleaned;
 
   const lines = mainBody.split("\n");
@@ -89,7 +99,7 @@ function LessonMarkdown({ content }: { content: string }) {
           key={keyCounter++}
           className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"
         >
-          {renderInlineText(line.slice(2))}
+          {renderInlineText(line.slice(2), language)}
         </h2>
       );
       i++;
@@ -103,7 +113,7 @@ function LessonMarkdown({ content }: { content: string }) {
           key={keyCounter++}
           className="text-lg sm:text-xl font-bold text-white pt-4 border-t border-slate-800/80"
         >
-          {renderInlineText(line.slice(3))}
+          {renderInlineText(line.slice(3), language)}
         </h3>
       );
       i++;
@@ -138,7 +148,7 @@ function LessonMarkdown({ content }: { content: string }) {
                 <tr>
                   {header.map((cell, ci) => (
                     <th key={ci} className="px-4 py-3 font-semibold">
-                      {renderInlineText(cell)}
+                      {renderInlineText(cell, language)}
                     </th>
                   ))}
                 </tr>
@@ -148,7 +158,7 @@ function LessonMarkdown({ content }: { content: string }) {
                   <tr key={ri} className="hover:bg-slate-900/40">
                     {row.map((cell, ci) => (
                       <td key={ci} className="px-4 py-3">
-                        {renderInlineText(cell)}
+                        {renderInlineText(cell, language)}
                       </td>
                     ))}
                   </tr>
@@ -174,7 +184,7 @@ function LessonMarkdown({ content }: { content: string }) {
           className="list-disc pl-5 space-y-2 text-sm sm:text-base text-slate-300 leading-relaxed"
         >
           {items.map((item, idx) => (
-            <li key={idx}>{renderInlineText(item)}</li>
+            <li key={idx}>{renderInlineText(item, language)}</li>
           ))}
         </ul>
       );
@@ -194,7 +204,7 @@ function LessonMarkdown({ content }: { content: string }) {
           className="list-decimal pl-5 space-y-2 text-sm sm:text-base text-slate-300 leading-relaxed"
         >
           {items.map((item, idx) => (
-            <li key={idx}>{renderInlineText(item)}</li>
+            <li key={idx}>{renderInlineText(item, language)}</li>
           ))}
         </ol>
       );
@@ -207,7 +217,7 @@ function LessonMarkdown({ content }: { content: string }) {
         key={keyCounter++}
         className="text-sm sm:text-base text-slate-300 leading-relaxed"
       >
-        {renderInlineText(line)}
+        {renderInlineText(line, language)}
       </p>
     );
     i++;
@@ -228,6 +238,8 @@ export function DefiCourseViewer({
   const [showCourses, setShowCourses] = useState(false);
 
   const currentModule = plan.modules_rediges[activeIndex];
+  const { language } = useAppPreferences();
+  const t = (text: string) => translate(text, language);
 
   const handleSelectModule = (idx: number) => {
     setActiveIndex(idx);
@@ -240,26 +252,25 @@ export function DefiCourseViewer({
         {/* En-tête */}
         <section className="rounded-3xl border border-slate-800 bg-slate-900/75 p-6 sm:p-8 space-y-3">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-purple-300 bg-purple-500/10 border border-purple-500/30 px-3 py-1 rounded-full">
-            <Layers className="w-3.5 h-3.5" />5 leçons courtes • Après le livre
-            3W, UN BITCOIN
+            <Layers className="w-3.5 h-3.5" />{t("5 leçons courtes • Après le livre 3W, UN BITCOIN")}
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-            {plan.titre}
+            {t(plan.titre)}
           </h1>
           <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
-            {plan.reponse_livre}
+            {t(plan.reponse_livre)}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
             <span className="inline-flex items-center gap-1.5 text-amber-300 bg-amber-500/10 border border-amber-500/25 px-3 py-1 rounded-lg">
               <AlertTriangle className="w-3.5 h-3.5" />
-              {plan.avertissement}
+              {t(plan.avertissement)}
             </span>
             <Link
               href="/livre"
               className="inline-flex items-center gap-1.5 text-emerald-300 hover:underline"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              Revoir les bases dans 3W, UN BITCOIN
+              {t("Revoir les bases dans 3W, UN BITCOIN")}
             </Link>
           </div>
         </section>
@@ -269,7 +280,7 @@ export function DefiCourseViewer({
           {/* Liste des 5 leçons */}
           <aside className="lg:col-span-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">
-              Modules ({plan.modules_rediges.length})
+              {t("Modules")} ({plan.modules_rediges.length})
             </p>
             {plan.modules_rediges.map((mod, idx) => {
               const active = idx === activeIndex;
@@ -285,14 +296,14 @@ export function DefiCourseViewer({
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-mono text-purple-300">
-                    <span>Leçon 0{idx + 1}</span>
+                    <span>{t("Leçon")} 0{idx + 1}</span>
                     <span>~{Math.max(3, Math.round(mod.mots / 200))} min</span>
                   </div>
                   <p className="text-sm font-bold mt-1 leading-snug">
-                    {mod.titre}
+                    {t(mod.titre)}
                   </p>
                   <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">
-                    Prérequis : {mod.prerequis}
+                    {t("Prérequis :")} {t(mod.prerequis)}
                   </p>
                 </button>
               );
@@ -303,15 +314,22 @@ export function DefiCourseViewer({
           <article className="lg:col-span-8 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8 space-y-6">
             <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
               <span>
-                <strong className="text-slate-200">Prérequis :</strong>{" "}
-                {currentModule.prerequis}
+                <strong className="text-slate-200">{t("Prérequis :")}</strong>{" "}
+                {t(currentModule.prerequis)}
               </span>
               <span className="font-mono text-slate-500">
-                {currentModule.mots} mots
+                {currentModule.mots} {t("mots")}
               </span>
             </div>
 
-            <LessonMarkdown content={currentModule.contenu} />
+            <LessonMarkdown
+              content={
+                language === "en"
+                  ? currentModule.contenu_en ?? currentModule.contenu
+                  : currentModule.contenu
+              }
+              language={language}
+            />
 
             {/* Bouton « Aller plus loin » vers le catalogue vérifié (plan.json -> consigne_devs) */}
             <div className="pt-6 border-t border-slate-800 space-y-4">
@@ -321,8 +339,7 @@ export function DefiCourseViewer({
                   onClick={() => setShowCourses((v) => !v)}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-purple-400 to-emerald-300 hover:brightness-105 transition cursor-pointer"
                 >
-                  {plan.bouton.label} ({currentModule.cours.length} cours
-                  vérifiés)
+                  {t(plan.bouton.label)} ({currentModule.cours.length} {t("cours vérifiés")})
                   {showCourses ? (
                     <ChevronUp className="w-4 h-4" />
                   ) : (
@@ -337,7 +354,7 @@ export function DefiCourseViewer({
                       onClick={() => handleSelectModule(activeIndex - 1)}
                       className="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
                     >
-                      Leçon précédente
+                      {t("Leçon précédente")}
                     </button>
                   )}
                   {activeIndex < plan.modules_rediges.length - 1 && (
@@ -346,7 +363,7 @@ export function DefiCourseViewer({
                       onClick={() => handleSelectModule(activeIndex + 1)}
                       className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer"
                     >
-                      Leçon suivante →
+                      {t("Leçon suivante →")}
                     </button>
                   )}
                 </div>
@@ -355,10 +372,8 @@ export function DefiCourseViewer({
               {showCourses && (
                 <div className="rounded-2xl border border-emerald-500/30 bg-slate-950/80 p-5 space-y-3">
                   <p className="text-xs text-slate-400">
-                    Cours externes sélectionnés dans le catalogue vérifié (la
-                    plateforme n&apos;héberge pas ces cours ; ils sont en
-                    anglais, avec leçons gratuites ou audit Coursera).
-                    {currentModule.note ? ` ${currentModule.note}` : ""}
+                    {t("Cours externes sélectionnés dans le catalogue vérifié (la plateforme n'héberge pas ces cours ; ils sont en anglais, avec leçons gratuites ou audit Coursera).")}
+                    {currentModule.note ? ` ${t(currentModule.note)}` : ""}
                   </p>
                   <div className="space-y-2.5">
                     {currentModule.cours.map((cours) => (
@@ -371,7 +386,7 @@ export function DefiCourseViewer({
                       >
                         <div>
                           <p className="text-sm font-bold text-white">
-                            {cours.titre}
+                            {t(cours.titre)}
                           </p>
                           <p className="text-xs text-slate-400 font-mono mt-0.5 break-all">
                             {cours.url}

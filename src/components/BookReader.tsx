@@ -17,12 +17,16 @@ import type { CourseCatalogueData } from "@/lib/content-loader";
 import { BOOK_CHAPTERS } from "@/lib/book-content";
 import { usePlatform } from "./SolanaWalletProvider";
 import { WalletConnectGate } from "./WalletConnectGate";
+import { useAppPreferences } from "./AppPreferences";
+import { translate } from "@/lib/i18n";
 
 interface BookReaderProps {
   bookMeta: CourseCatalogueData["livre_3w_un_bitcoin"];
 }
 
 export function BookReader({ bookMeta }: BookReaderProps) {
+  const { language } = useAppPreferences();
+  const t = (text: string) => translate(text, language);
   const { readChapters, markChapterRead, markBookCompleted, isBookCompleted } =
     usePlatform();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -50,26 +54,26 @@ export function BookReader({ bookMeta }: BookReaderProps) {
           <div className="space-y-2.5 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full">
               <Lock className="w-3.5 h-3.5" />
-              Lecture seule intégrée • Aucun téléchargement ni impression
+              {t("Lecture seule intégrée • Aucun téléchargement ni impression")}
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-              {bookMeta.titre}
+              {t(bookMeta.titre)}
             </h1>
             <p className="text-sm sm:text-base text-slate-300">
-              {bookMeta.sous_titre} — <strong>{bookMeta.auteur}</strong> (
+              {t(bookMeta.sous_titre)} — <strong>{bookMeta.auteur}</strong> (
               {bookMeta.annee}, ISBN {bookMeta.isbn})
             </p>
             <p className="text-xs text-slate-400 leading-relaxed">
-              {bookMeta.acces.raison} {bookMeta.avertissement}
+              {t(bookMeta.acces.raison)} {t(bookMeta.avertissement)}
             </p>
           </div>
 
           <div className="flex flex-col gap-2.5 shrink-0 min-w-[230px]">
             <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Progression lecture</span>
+                <span className="text-slate-400">{t("Progression lecture")}</span>
                 <span className="font-mono font-bold text-emerald-300">
-                  {readChapters.length}/{BOOK_CHAPTERS.length} blocs (
+                  {readChapters.length}/{BOOK_CHAPTERS.length} {t("blocs")} (
                   {progressPct}%)
                 </span>
               </div>
@@ -87,12 +91,11 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                 className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-purple-400 to-emerald-300 hover:brightness-105 transition"
               >
                 <Award className="w-4 h-4" />
-                Passer l&apos;examen du livre (30 questions)
+                {t("Passer l'examen du livre (30 questions)")}
               </Link>
             ) : (
               <p className="text-[11px] text-slate-400 text-center">
-                Parcourez les 7 blocs du livre pour débloquer l&apos;examen
-                officiel (30 questions, 28/30 requis).
+                {t("Parcourez les 7 blocs du livre pour débloquer l'examen officiel (30 questions, 28/30 requis).")}
               </p>
             )}
           </div>
@@ -103,7 +106,7 @@ export function BookReader({ bookMeta }: BookReaderProps) {
           {/* Sommaire des chapitres */}
           <aside className="lg:col-span-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">
-              Chapitres pour les bases
+              {t("Chapitres pour les bases")}
             </p>
             {BOOK_CHAPTERS.map((chap, idx) => {
               const isRead = readChapters.includes(chap.id);
@@ -121,10 +124,10 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                 >
                   <div className="min-w-0">
                     <p className="text-[11px] font-mono text-emerald-300">
-                      {chap.chapitres}
+                      {t(chap.chapitres)}
                     </p>
                     <p className="text-xs sm:text-sm font-semibold leading-snug mt-0.5">
-                      {chap.titre}
+                      {t(chap.titre)}
                     </p>
                   </div>
                   {isRead && (
@@ -141,7 +144,7 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-purple-300 hover:text-purple-200 underline"
               >
-                Acheter l&apos;ouvrage complet sur 3wunbitcoin.com
+                {t("Acheter l'ouvrage complet sur 3wunbitcoin.com")}
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -157,20 +160,20 @@ export function BookReader({ bookMeta }: BookReaderProps) {
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-emerald-400" />
                 <span className="text-xs font-mono font-bold text-emerald-300 uppercase">
-                  {currentChapter.chapitres}
+                  {t(currentChapter.chapitres)}
                 </span>
               </div>
               <span className="text-[11px] font-mono text-slate-500">
-                LECTURE SEULE • © {bookMeta.auteur}
+                {t("LECTURE SEULE • ©")} {bookMeta.auteur}
               </span>
             </div>
 
             <div className="space-y-3">
               <h2 className="text-2xl font-extrabold text-white">
-                {currentChapter.titre}
+                {t(currentChapter.titre)}
               </h2>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                {currentChapter.resume}
+                {t(currentChapter.resume)}
               </p>
             </div>
 
@@ -183,14 +186,14 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                   <span className="w-6 h-6 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/35 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
-                  <p>{point}</p>
+                  <p>{t(point)}</p>
                 </div>
               ))}
             </div>
 
             <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 flex items-start gap-3 text-xs sm:text-sm text-emerald-100">
               <ShieldAlert className="w-5 h-5 text-emerald-300 shrink-0 mt-0.5" />
-              <p>{currentChapter.encadrePratique}</p>
+              <p>{t(currentChapter.encadrePratique)}</p>
             </div>
 
             {/* Navigation chapitres */}
@@ -202,7 +205,7 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 transition cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                Chapitre précédent
+                {t("Chapitre précédent")}
               </button>
 
               {activeIndex < BOOK_CHAPTERS.length - 1 ? (
@@ -211,7 +214,7 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                   onClick={() => setActiveIndex((i) => i + 1)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-purple-400 to-emerald-300 hover:brightness-105 transition cursor-pointer"
                 >
-                  Chapitre suivant
+                  {t("Chapitre suivant")}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               ) : (
@@ -223,7 +226,7 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 transition cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      Confirmer la fin de lecture
+                      {t("Confirmer la fin de lecture")}
                     </button>
                   )}
                   <Link
@@ -232,7 +235,7 @@ export function BookReader({ bookMeta }: BookReaderProps) {
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-purple-400 to-emerald-300 hover:brightness-105 transition"
                   >
                     <Award className="w-4 h-4" />
-                    Passer l&apos;examen du livre (30 questions)
+                    {t("Passer l'examen du livre (30 questions)")}
                   </Link>
                 </div>
               )}
@@ -245,19 +248,17 @@ export function BookReader({ bookMeta }: BookReaderProps) {
           <div className="space-y-1">
             <p className="text-sm font-bold text-white flex items-center gap-2">
               <Layers className="w-4 h-4 text-purple-300" />
-              Après le livre : les 5 leçons « Aller plus loin en finance
-              décentralisée »
+              {t("Après le livre : les 5 leçons « Aller plus loin en finance décentralisée »")}
             </p>
             <p className="text-xs text-slate-300">
-              Tokenisation &amp; RWA, tokenomics, stablecoins, risques DeFi et
-              DAO — avec cours vérifiés du catalogue.
+              {t("Tokenisation & RWA, tokenomics, stablecoins, risques DeFi et DAO — avec cours vérifiés du catalogue.")}
             </p>
           </div>
           <Link
             href="/formation-defi"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-500/25 hover:bg-purple-500/35 border border-purple-400/40 transition shrink-0"
           >
-            Ouvrir les 5 leçons DeFi
+            {t("Ouvrir les 5 leçons DeFi")}
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </section>

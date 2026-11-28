@@ -16,6 +16,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { usePlatform } from "./SolanaWalletProvider";
+import { useAppPreferences } from "./AppPreferences";
+import { translate } from "@/lib/i18n";
 
 interface WalletConnectGateProps {
   children: React.ReactNode;
@@ -33,6 +35,8 @@ export function WalletConnectGate({
   const { connected } = useWallet();
   const { setVisible } = useWalletModal();
   const { role, setRole } = usePlatform();
+  const { language } = useAppPreferences();
+  const t = (text: string) => translate(text, language);
   const [showWalletGuide, setShowWalletGuide] = useState(false);
 
   if (connected) {
@@ -45,27 +49,23 @@ export function WalletConnectGate({
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
             <Wallet className="w-3.5 h-3.5" />
-            Entrée par wallet Solana • Aucune phrase secrète demandée
+            {t("Entrée par wallet Solana • Aucune phrase secrète demandée")}
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-            Entrer sur la plateforme
+            {t("Entrer sur la plateforme")}
           </h1>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Pour accéder{" "}
             {sectionName
-              ? `à ${sectionName}`
-              : "au quiz d'orientation, au livre en lecture seule, aux leçons DeFi et aux certificats"}
-            , connectez un wallet Solana (Phantom, Solflare, Backpack ou autre
-            wallet détecté). C&apos;est votre compte : il servira aussi à signer
-            votre certificat et à régler les 5 $ en SOL uniquement si vous
-            demandez une émission.
+              ? `${t("Pour accéder à")} ${t(sectionName)}`
+              : t("Pour accéder au quiz d'orientation, au livre en lecture seule, aux leçons DeFi et aux certificats")}
+            {t(", connectez un wallet Solana (Phantom, Solflare, Backpack ou autre wallet détecté). C'est votre compte : il servira aussi à signer votre certificat et à régler les 5 $ en SOL uniquement si vous demandez une émission.")}
           </p>
         </div>
 
         {/* Choix du rôle selon connexion.md */}
         <div className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Choisissez votre rôle
+            {t("Choisissez votre rôle")}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -80,15 +80,14 @@ export function WalletConnectGate({
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 font-semibold text-white text-sm">
                   <User className="w-4 h-4 text-emerald-400" />
-                  Apprenant
+                  {t("Apprenant")}
                 </span>
                 {role === "apprenant" && (
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 )}
               </div>
               <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                Orientation métier, lecture de <em>3W, UN BITCOIN</em>, leçons
-                DeFi, examen (28/30) et signature de vos certificats.
+                {t("Orientation métier, lecture de")} <em>3W, UN BITCOIN</em>, {t("leçons DeFi, examen (28/30) et signature de vos certificats.")}
               </p>
             </button>
 
@@ -104,15 +103,14 @@ export function WalletConnectGate({
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 font-semibold text-white text-sm">
                   <Users className="w-4 h-4 text-purple-400" />
-                  Formateur d&apos;une école
+                  {t("Formateur d'une école")}
                 </span>
                 {role === "formateur" && (
                   <CheckCircle2 className="w-4 h-4 text-purple-400" />
                 )}
               </div>
               <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                Certifiez vos apprenants en fin de formation (double signature
-                formateur + apprenant, 5 $ en SOL par certificat).
+                {t("Certifiez vos apprenants en fin de formation (double signature formateur + apprenant, 5 $ en SOL par certificat).")}
               </p>
             </button>
           </div>
@@ -126,14 +124,14 @@ export function WalletConnectGate({
             className="w-full py-4 px-6 rounded-2xl font-bold text-base text-slate-950 bg-gradient-to-r from-purple-400 via-fuchsia-300 to-emerald-300 hover:brightness-105 active:scale-[0.99] transition shadow-xl shadow-purple-500/20 flex items-center justify-center gap-2.5 cursor-pointer"
           >
             <Wallet className="w-5 h-5" />
-            Continuer avec un wallet
+            {t("Continuer avec un wallet")}
             <ArrowRight className="w-4 h-4" />
           </button>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5 text-emerald-400" />
-              Phantom • Solflare • Backpack • Wallets Solana compatibles
+              {t("Phantom • Solflare • Backpack • Wallets Solana compatibles")}
             </span>
             <button
               type="button"
@@ -141,7 +139,7 @@ export function WalletConnectGate({
               className="inline-flex items-center gap-1.5 text-purple-300 hover:text-purple-200 underline underline-offset-4 cursor-pointer font-medium"
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              Je n&apos;ai pas encore de wallet
+              {t("Je n'ai pas encore de wallet")}
             </button>
           </div>
         </div>
@@ -149,14 +147,10 @@ export function WalletConnectGate({
         {/* Rassurance sécurité & pourquoi pas d'e-mail en entrée */}
         <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1.5 text-xs text-slate-400">
           <p className="text-slate-200 font-semibold">
-            Pourquoi pas une inscription par e-mail ?
+            {t("Pourquoi pas une inscription par e-mail ?")}
           </p>
           <p>
-            La plateforme demande seulement de connecter et, plus tard, de
-            signer. Elle ne demande <strong>jamais</strong> votre phrase
-            secrète. Un e-mail reste facultatif après connexion (pour recevoir
-            un lien ou un contact école), mais n&apos;ouvre pas la plateforme à
-            lui seul.
+            {t("La plateforme demande seulement de connecter et, plus tard, de signer. Elle ne demande jamais votre phrase secrète. Un e-mail reste facultatif après connexion (pour recevoir un lien ou un contact école), mais n'ouvre pas la plateforme à lui seul.")}
           </p>
         </div>
 
@@ -164,12 +158,12 @@ export function WalletConnectGate({
         {showWalletGuide && (
           <div className="rounded-2xl border border-purple-500/35 bg-purple-500/10 p-5 space-y-3 text-sm text-slate-200">
             <p className="font-bold text-white">
-              Créer votre premier wallet Solana en 3 minutes (extrait de{" "}
+              {t("Créer votre premier wallet Solana en 3 minutes (extrait de")}{" "}
               <em>3W, UN BITCOIN</em>)
             </p>
             <ol className="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-slate-300">
               <li>
-                Installez l&apos;extension ou l&apos;application officielle{" "}
+                {t("Installez l'extension ou l'application officielle")}{" "}
                 <a
                   href="https://phantom.app/"
                   target="_blank"
@@ -199,18 +193,17 @@ export function WalletConnectGate({
                 .
               </li>
               <li>
-                Créez un nouveau wallet et{" "}
+                {t("Créez un nouveau wallet et")}{" "}
                 <strong>
                   notez votre phrase secrète (12 ou 24 mots) sur papier, hors
                   ligne
                 </strong>
-                . Ne faites pas de capture d&apos;écran et ne la partagez avec
-                personne (ni avec un formateur, ni avec cette plateforme).
+                {t(". Ne faites pas de capture d'écran et ne la partagez avec personne (ni avec un formateur, ni avec cette plateforme).")}
               </li>
               <li>
-                Pour la démo sur Solana Devnet, activez le mode{" "}
+                {t("Pour la démo sur Solana Devnet, activez le mode")}{" "}
                 <strong>Testnet / Solana Devnet</strong> dans les paramètres
-                développeur du wallet, puis revenez cliquer sur{" "}
+                {t("développeur du wallet, puis revenez cliquer sur")}{" "}
                 <strong>Continuer avec un wallet</strong>.
               </li>
             </ol>
@@ -230,10 +223,10 @@ export function WalletConnectGate({
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
-                Vérifier un certificat (/verifier)
+                {t("Vérifier un certificat (/verifier)")}
               </p>
               <p className="text-xs text-slate-400">
-                Page publique sans connexion wallet
+                {t("Page publique sans connexion wallet")}
               </p>
             </div>
           </div>
@@ -250,10 +243,10 @@ export function WalletConnectGate({
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
-                Consultation entreprises
+                {t("Consultation entreprises")}
               </p>
               <p className="text-xs text-slate-400">
-                Paiements, trésorerie stablecoins &amp; emprunt DeFi
+                {t("Paiements, trésorerie stablecoins & emprunt DeFi")}
               </p>
             </div>
           </div>

@@ -16,6 +16,8 @@ import {
   openPrintableCertificatePdf,
   type PublicCertificateDto,
 } from "@/lib/certificate-pdf";
+import { useAppPreferences } from "./AppPreferences";
+import { translate } from "@/lib/i18n";
 
 interface VerificationPayload {
   certificate: PublicCertificateDto;
@@ -32,6 +34,8 @@ interface VerificationPayload {
 }
 
 export function CertificateVerifier({ initialId }: { initialId?: string }) {
+  const { language } = useAppPreferences();
+  const t = (text: string) => translate(text, language);
   const [queryId, setQueryId] = useState(initialId || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,12 +55,12 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
       const data = await res.json();
       if (!res.ok) {
         setResult(null);
-        setError(data.error || "Certificat introuvable dans le registre.");
+        setError(t(data.error || "Certificat introuvable dans le registre."));
       } else {
         setResult(data as VerificationPayload);
       }
     } catch {
-      setError("Erreur réseau lors de la vérification.");
+      setError(t("Erreur réseau lors de la vérification."));
     } finally {
       setLoading(false);
     }
@@ -95,16 +99,13 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
       <section className="rounded-3xl border border-slate-800 bg-slate-900/75 p-6 sm:p-8 space-y-4">
         <div className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
           <ShieldCheck className="w-3.5 h-3.5" />
-          Page publique de vérification (/verifier)
+          {t("Page publique de vérification (/verifier)")}
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-          Vérifier l&apos;authenticité d&apos;un certificat Solana
+          {t("Vérifier l'authenticité d'un certificat Solana")}
         </h1>
         <p className="text-sm text-slate-300 leading-relaxed">
-          Un PDF seul peut être imité. Collez ici l&apos;identifiant public
-          (ex. <code>CERT-2026-XXXXXX</code>) pour relire le registre,
-          contrôler les deux signatures numériques (formateur + apprenant) et
-          ouvrir la transaction Solana.
+          {t("Un PDF seul peut être imité. Collez ici l'identifiant public (ex. CERT-2026-XXXXXX) pour relire le registre, contrôler les deux signatures numériques (formateur + apprenant) et ouvrir la transaction Solana.")}
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 pt-1">
@@ -114,7 +115,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
               type="text"
               value={queryId}
               onChange={(e) => setQueryId(e.target.value)}
-              placeholder="Collez l'identifiant du certificat (ex. CERT-2026-A1B2C3)"
+              placeholder={t("Collez l'identifiant du certificat (ex. CERT-2026-A1B2C3)")}
               className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 font-mono text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
           </div>
@@ -128,13 +129,13 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
             ) : (
               <ShieldCheck className="w-4 h-4" />
             )}
-            Vérifier
+            {t("Vérifier")}
           </button>
         </form>
 
         {recentCerts.length > 0 && (
           <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span>Derniers certificats émis :</span>
+            <span>{t("Derniers certificats émis :")}</span>
             {recentCerts.map((c) => (
               <button
                 key={c.id}
@@ -155,7 +156,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
       {error && (
         <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-5 flex items-start gap-3 text-sm text-rose-200">
           <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-          <span>{error}</span>
+          <span>{t(error)}</span>
         </div>
       )}
 
@@ -167,13 +168,13 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
               <ShieldAlert className="w-6 h-6 text-rose-400 shrink-0 mt-0.5" />
               <div>
                 <p className="font-extrabold text-base text-rose-200">
-                  CERTIFICAT RÉVOQUÉ — Le{" "}
+                  {t("CERTIFICAT RÉVOQUÉ — Le")}{" "}
                   {(result.verification.revokedAt || "").slice(0, 10)}
                 </p>
                 <p className="text-xs sm:text-sm text-rose-200/90 mt-1">
-                  Motif :{" "}
+                  {t("Motif :")}{" "}
                   {result.verification.revokedReason ||
-                    "Annulé par l'organisme émetteur."}
+                    t("Annulé par l'organisme émetteur.")}
                 </p>
               </div>
             </div>
@@ -183,11 +184,10 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                 <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
                 <div>
                   <p className="font-extrabold text-base text-white">
-                    Certificat authentique et vérifié on-chain
+                    {t("Certificat authentique et vérifié on-chain")}
                   </p>
                   <p className="text-xs text-emerald-200">
-                    Identifiant {result.certificate.id} • Non-transférable
-                    (Soulbound) • Ce n&apos;est pas un diplôme d&apos;État.
+                    {t("Identifiant")} {result.certificate.id} • {t("Non-transférable (Soulbound) • Ce n'est pas un diplôme d'État.")}
                   </p>
                 </div>
               </div>
@@ -203,7 +203,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                Télécharger PDF
+                {t("Télécharger PDF")}
               </button>
             </div>
           )}
@@ -222,49 +222,49 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
             <div className="md:col-span-8 rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-4">
               <h2 className="text-lg font-bold text-white">
-                Informations inscrites au registre
+                {t("Informations inscrites au registre")}
               </h2>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
                 <div>
-                  <dt className="text-slate-400">Titre du document</dt>
+                  <dt className="text-slate-400">{t("Titre du document")}</dt>
                   <dd className="font-semibold text-white mt-0.5">
-                    {result.certificate.documentTitle}
+                    {t(result.certificate.documentTitle)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-400">Nom de l&apos;apprenant</dt>
+                  <dt className="text-slate-400">{t("Nom de l'apprenant")}</dt>
                   <dd className="font-semibold text-white mt-0.5">
-                    {result.certificate.learnerName}
+                    {t(result.certificate.learnerName)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-400">Intitulé</dt>
+                  <dt className="text-slate-400">{t("Intitulé")}</dt>
                   <dd className="font-semibold text-white mt-0.5">
-                    {result.certificate.courseName}
+                    {t(result.certificate.courseName)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-400">Organisme</dt>
+                  <dt className="text-slate-400">{t("Organisme")}</dt>
                   <dd className="font-semibold text-white mt-0.5">
-                    {result.certificate.organizationName}
+                    {t(result.certificate.organizationName)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-400">Date(s)</dt>
+                  <dt className="text-slate-400">{t("Date(s)")}</dt>
                   <dd className="font-semibold text-white mt-0.5">
-                    {result.certificate.dateLabel}
+                    {t(result.certificate.dateLabel)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-400">Formateur</dt>
+                  <dt className="text-slate-400">{t("Formateur")}</dt>
                   <dd className="font-semibold text-white mt-0.5">
-                    {result.certificate.trainerName}
+                    {t(result.certificate.trainerName)}
                   </dd>
                 </div>
                 {result.certificate.type === "livre" &&
                   typeof result.certificate.score === "number" && (
                     <div>
-                      <dt className="text-slate-400">Score examen du livre</dt>
+                      <dt className="text-slate-400">{t("Score examen du livre")}</dt>
                       <dd className="font-mono font-bold text-emerald-300 mt-0.5">
                         {result.certificate.score} /{" "}
                         {result.certificate.totalQuestions ?? 30}
@@ -272,7 +272,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                     </div>
                   )}
                 <div>
-                  <dt className="text-slate-400">Identifiant public</dt>
+                  <dt className="text-slate-400">{t("Identifiant public")}</dt>
                   <dd className="font-mono font-bold text-purple-300 mt-0.5">
                     {result.certificate.id}
                   </dd>
@@ -288,7 +288,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                 }}
               />
               <p className="text-xs text-slate-300 font-semibold">
-                QR de vérification publique
+                {t("QR de vérification publique")}
               </p>
               <button
                 type="button"
@@ -296,7 +296,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                 className="inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:underline cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
-                {copied ? "Lien copié !" : "Copier le lien /verifier"}
+                {copied ? t("Lien copié !") : t("Copier le lien /verifier")}
               </button>
             </div>
           </div>
@@ -306,7 +306,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-purple-300 uppercase tracking-wider">
-                  Signature numérique du formateur
+                  {t("Signature numérique du formateur")}
                 </span>
                 {result.verification.trainerSignatureVerified && (
                   <span className="text-emerald-300 font-semibold">
@@ -318,7 +318,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                 {result.certificate.trainerName}
               </p>
               <p className="font-mono text-slate-400 break-all">
-                Wallet : {result.certificate.trainerWalletAddress}
+                {t("Wallet :")} {result.certificate.trainerWalletAddress}
               </p>
               <p className="font-mono text-slate-300 break-all bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                 {result.certificate.trainerSignature || "—"}
@@ -328,7 +328,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-emerald-300 uppercase tracking-wider">
-                  Signature numérique de l&apos;apprenant
+                  {t("Signature numérique de l'apprenant")}
                 </span>
                 {result.verification.learnerSignatureVerified && (
                   <span className="text-emerald-300 font-semibold">
@@ -340,7 +340,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                 {result.certificate.learnerName}
               </p>
               <p className="font-mono text-slate-400 break-all">
-                Wallet : {result.certificate.walletAddress}
+                {t("Wallet :")} {result.certificate.walletAddress}
               </p>
               <p className="font-mono text-slate-300 break-all bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                 {result.certificate.learnerSignature || "—"}
@@ -351,16 +351,16 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
           {/* Transaction Solana + Explorateurs */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-3 text-xs">
             <p className="font-bold text-white text-sm">
-              Preuve blockchain Solana (paiement 5 $ en SOL &amp; émission NFT)
+              {t("Preuve blockchain Solana (paiement 5 $ en SOL & émission NFT)")}
             </p>
             {result.certificate.txSignature && (
               <p className="font-mono text-slate-300 break-all">
-                Transaction : {result.certificate.txSignature}
+                {t("Transaction :")} {result.certificate.txSignature}
               </p>
             )}
             {result.certificate.assetAddress && (
               <p className="font-mono text-slate-400 break-all">
-                Asset Metaplex Core : {result.certificate.assetAddress}
+                {t("Asset Metaplex Core :")} {result.certificate.assetAddress}
               </p>
             )}
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -371,7 +371,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/35 transition"
                 >
-                  Voir la transaction sur Solana Explorer
+                  {t("Voir la transaction sur Solana Explorer")}
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
@@ -382,7 +382,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 transition"
                 >
-                  Metaplex Core Explorer
+                  {t("Metaplex Core Explorer")}
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
@@ -393,7 +393,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-500/30 transition"
                 >
-                  Métadonnées JSON (Irys / Arweave)
+                  {t("Métadonnées JSON (Irys / Arweave)")}
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
