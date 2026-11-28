@@ -87,7 +87,7 @@ export function WalletConnectGate({
                 )}
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-ink/65">
-                {t("Orientation métier, lecture de")} <em>3W, UN BITCOIN</em>, {t("leçons DeFi, examen (28/30) et signature de vos certificats.")}
+                {t("Orientation métier, lecture de")} <em>3W, UN BITCOIN</em>, {t("leçons DeFi, examen (9/10) et signature de vos certificats.")}
               </p>
             </button>
 

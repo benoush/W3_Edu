@@ -135,8 +135,8 @@ export default async function AdminPage() {
           label="Score minimum"
           value={
             overview.config
-              ? `${overview.config.minScore} / 30`
-              : "28 / 30 à la création"
+              ? `${overview.config.minScore} / 10`
+              : "9 / 10 à la création"
           }
         />
         <Row

@@ -116,7 +116,7 @@ export async function mintCertificateWithWeb3Js(
   ];
 
   if (certificateType === "livre" && typeof score === "number") {
-    attributeList.push({ key: "exam_score", value: `${score}/30` });
+    attributeList.push({ key: "exam_score", value: `${score}/10` });
   }
   if (trainerSignature) {
     attributeList.push({

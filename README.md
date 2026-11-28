@@ -21,7 +21,7 @@ Plateforme francophone d'orientation métier Web3 et de certification vérifiabl
    - Charge directement les 5 fichiers Markdown et `plan.json` de `3W-plateforme-equipe/plan-formation-defi/` (Tokenisation & RWA, Tokenomics, Stablecoins, Risques DeFi, DAO) ;
    - Bouton **« Aller plus loin »** ouvrant les cours externes vérifiés du catalogue.
 5. **Certificats sur Solana (`/certificats`) — 5 $ en SOL** :
-   - **Cas 1 — Examen du livre *3W, UN BITCOIN*** : 30 questions (`quiz-certificat-livre.json`), gratuit et recommençable, corrigé côté serveur ; bouton « Établir le certificat » uniquement à partir de **28/30** ; signature Ed25519 apprenant + signature plateforme/auteur (`AGODO Koffi Vergès`) ;
+   - **Cas 1 — Examen du livre *3W, UN BITCOIN*** : 10 questions (les 10 premières de `quiz-certificat-livre.json`), gratuit et recommençable, corrigé côté serveur ; bouton « Établir le certificat » uniquement à partir de **9/10** ; signature Ed25519 apprenant + signature plateforme/auteur (`AGODO Koffi Vergès`) ;
    - **Cas 2 — École du numérique** : double signature Ed25519 obligatoire (**formateur** + **apprenant**), choix transparent du payeur (école ou apprenant), blocage de toute tentative d'émettre le certificat du livre depuis une école ;
    - **Transaction Solana atomique (`@solana/web3.js` + Metaplex Core)** : transfert obligatoire de **5 $ en SOL** au cours du moment + mint NFT **Soulbound** (`PermanentFreezeDelegate`, `ImmutableMetadata`, `Attributes`) + upload SVG (avec **QR code** `/verifier`) & JSON sur **Irys / Arweave Devnet** ;
    - Export **PDF imprimable** pour CV / LinkedIn et possibilité de **révocation** par l'émetteur.
@@ -104,6 +104,16 @@ Le script refuse explicitement le mainnet. Le compte de configuration du program
 une seule fois, soit au premier certificat, soit depuis `/admin` avec le bouton
 « Créer la configuration ». L’autorité et le trésorier doivent avoir un peu de SOL Devnet
 pour payer les frais et la rente.
+
+L’examen du livre compte désormais **10 questions** et demande **9 bonnes réponses**.
+Le score minimum est stocké dans la configuration on-chain (octet 73). Pour le modifier
+sans recréer le compte :
+
+```bash
+node scripts/set-w3-min-score.js 9
+```
+
+Cette instruction (tag 7) est réservée à l’autorité de la configuration.
 
 ### Administration
 

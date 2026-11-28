@@ -20,7 +20,7 @@ Orienter vers trois métiers Web3, faire lire *3W, UN BITCOIN* sur la plateforme
 
 ## Positioning
 
-Le wallet est le compte. Le quiz oriente et ne certifie pas. Le livre se lit ici et ne se télécharge pas. Le certificat coûte 5 dollars en SOL, seulement après 28 bonnes réponses sur 30, ou pour chaque apprenant d'une école.
+Le wallet est le compte. Le quiz oriente et ne certifie pas. Le livre se lit ici et ne se télécharge pas. Le certificat coûte 5 dollars en SOL, seulement après 9 bonnes réponses sur 10, ou pour chaque apprenant d'une école.
 
 ## Operating Context
 

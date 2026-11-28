@@ -51,8 +51,8 @@ export default async function CertificatePreviewPage({
         effectués. Le QR code pointe vers la page de vérification.
       </p>
       <p className="mt-3 max-w-[62ch] text-revoked">
-        Mode temporaire : le programme sur Devnet exige toujours 28 bonnes
-        réponses sur 30 pour émettre un vrai certificat.
+        Aperçu sans transaction : le programme sur Devnet exige 9 bonnes
+        réponses sur 10 pour émettre un vrai certificat.
       </p>
 
       <div

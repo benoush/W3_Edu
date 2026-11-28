@@ -1,6 +1,10 @@
 import fs from "fs/promises";
 import path from "path";
-import { EXAM_PREVIEW, EXAM_QUESTION_LIMIT } from "./exam-settings";
+import {
+  EXAM_PASSING_SCORE,
+  EXAM_PREVIEW,
+  EXAM_QUESTION_LIMIT,
+} from "./exam-settings";
 
 const CONTENT_ROOT = path.join(process.cwd(), "3W-plateforme-equipe");
 
@@ -223,14 +227,16 @@ export async function loadCourseCatalogue(): Promise<CourseCatalogueData> {
 
 export async function loadBookExamFull(): Promise<BookExamData> {
   const data = await readJsonFile<BookExamData>("quiz-certificat-livre.json");
-  if (!EXAM_PREVIEW) return data;
+  if (data.questions.length <= EXAM_QUESTION_LIMIT) return data;
   return {
     ...data,
     questions: data.questions.slice(0, EXAM_QUESTION_LIMIT),
     meta: {
       ...data.meta,
       nombre_questions: EXAM_QUESTION_LIMIT,
-      reussite: "1 bonne réponse sur 1 (mode aperçu)",
+      reussite: EXAM_PREVIEW
+        ? "1 bonne réponse sur 1 (mode aperçu)"
+        : `${EXAM_PASSING_SCORE} bonnes réponses sur ${EXAM_QUESTION_LIMIT}`,
     },
   };
 }

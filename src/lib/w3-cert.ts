@@ -176,6 +176,23 @@ export function buildSetPriceIx(params: {
   });
 }
 
+export function buildSetMinScoreIx(params: {
+  authority: PublicKey;
+  minScore: number;
+}): TransactionInstruction {
+  const data = Buffer.alloc(2);
+  data[0] = 7;
+  data[1] = params.minScore;
+  return new TransactionInstruction({
+    programId: W3_CERT_PROGRAM_ID,
+    keys: [
+      { pubkey: params.authority, isSigner: true, isWritable: false },
+      { pubkey: configPda(), isSigner: false, isWritable: true },
+    ],
+    data,
+  });
+}
+
 export function buildIssueBookIx(params: {
   learner: PublicKey;
   authority: PublicKey;

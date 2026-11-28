@@ -21,8 +21,8 @@ export interface CertificateRecord {
   trainingStartDate?: string;
   trainingEndDate?: string;
   examDate?: string;
-  score?: number; // Uniquement pour l'examen du livre (>= 28)
-  totalQuestions?: number; // 30 pour le livre
+  score?: number; // Uniquement pour l'examen du livre (>= 9)
+  totalQuestions?: number; // 10 pour le livre
   walletAddress: string; // Wallet de l'apprenant (propriétaire du NFT)
   trainerWalletAddress: string; // Wallet du formateur ou de la plateforme
   payerRole: "apprenant" | "ecole";
@@ -405,7 +405,7 @@ export async function listAllCertificates(): Promise<CertificateRecord[]> {
   );
 }
 
-// --- Exam Pass Store (valide côté serveur que le score >= 28/30) ---
+// --- Exam Pass Store (valide côté serveur que le score >= 9/10) ---
 
 export async function createExamPass(params: {
   walletAddress: string;

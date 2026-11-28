@@ -1,11 +1,11 @@
 /**
- * Mode temporaire de démonstration du certificat.
- * `NEXT_PUBLIC_CERT_PREVIEW=1` réduit l'examen à une question, abaisse le seuil
- * à 1/1 et remplace l'émission on-chain par un aperçu du certificat.
- * Le programme Solana continue d'exiger 28/30 : aucun certificat n'est minté
- * dans ce mode.
+ * Examen du livre : 10 questions, 9 bonnes réponses minimum.
+ *
+ * `NEXT_PUBLIC_CERT_PREVIEW=1` reste disponible ponctuellement pour forcer un
+ * aperçu à 1 question / 1 point et désactiver l'émission on-chain. Ce mode est
+ * désactivé en production.
  */
 export const EXAM_PREVIEW = process.env.NEXT_PUBLIC_CERT_PREVIEW === "1";
 
-export const EXAM_QUESTION_LIMIT = EXAM_PREVIEW ? 1 : 30;
-export const EXAM_PASSING_SCORE = EXAM_PREVIEW ? 1 : 28;
+export const EXAM_QUESTION_LIMIT = EXAM_PREVIEW ? 1 : 10;
+export const EXAM_PASSING_SCORE = EXAM_PREVIEW ? 1 : 9;
