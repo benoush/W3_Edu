@@ -211,7 +211,7 @@ export function AdminCertificateList({
           <p className="text-[14px] text-ink/70">{cert.courseName}</p>
           {typeof cert.score === "number" && (
             <p className="mt-1 text-[14px]">
-              Score : {cert.score}/{cert.total ?? 30}
+              Score : {cert.score}/{cert.total ?? 10}
             </p>
           )}
           <p className="mt-1 break-all text-[13px] text-ink/70">

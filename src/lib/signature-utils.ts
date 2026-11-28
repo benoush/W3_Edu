@@ -40,7 +40,7 @@ export function buildCanonicalCertificateMessage(
 
   if (payload.type === "livre" && typeof payload.score === "number") {
     lines.push(
-      `Score examen: ${payload.score}/${payload.totalQuestions ?? 30}`
+      `Score examen: ${payload.score}/${payload.totalQuestions ?? 10}`
     );
   }
 

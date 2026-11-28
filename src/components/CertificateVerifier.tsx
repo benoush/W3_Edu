@@ -249,7 +249,7 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                       Score
                     </dt>
                     <dd className="mt-1 font-medium text-ink">
-                      {certificate.score} sur {certificate.totalQuestions ?? 30}
+                      {certificate.score} sur {certificate.totalQuestions ?? 10}
                     </dd>
                   </div>
                 )}

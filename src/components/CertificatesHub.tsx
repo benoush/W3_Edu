@@ -112,7 +112,7 @@ export function CertificatesHub({
   // Devis live 5 $ en SOL
   const [solQuote, setSolQuote] = useState<SolPriceQuote | null>(null);
 
-  // --- CAS 1 : EXAMEN DU LIVRE (30 questions) ---
+  // --- CAS 1 : EXAMEN DU LIVRE (10 questions) ---
   const [examAnswers, setExamAnswers] = useState<Record<string, string>>({});
   const [grading, setGrading] = useState(false);
   const [examResult, setExamResult] = useState<{
@@ -242,7 +242,7 @@ export function CertificatesHub({
     }
   };
 
-  // --- SOUMISSION EXAMEN DU LIVRE (30 questions) ---
+  // --- SOUMISSION EXAMEN DU LIVRE (10 questions) ---
   const answeredCount = Object.keys(examAnswers).length;
 
   const handleGradeExam = async (e: React.FormEvent) => {
@@ -684,7 +684,7 @@ export function CertificatesHub({
               {t("Établir un certificat vérifiable (5 $ en SOL)")}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {t("Le quiz d'orientation ne délivre pas de certificat. Deux émissions seulement : examen du livre (28/30 minimum) ou école du numérique (double signature formateur + apprenant). Ce n'est pas un diplôme d'État : la preuve publique reste la page")}{" "}
+              {t("Le quiz d'orientation ne délivre pas de certificat. Deux émissions seulement : examen du livre (9/10 minimum) ou école du numérique (double signature formateur + apprenant). Ce n'est pas un diplôme d'État : la preuve publique reste la page")}{" "}
               <Link href="/verifier" className="text-emerald-300 underline">
                 /verifier
               </Link>
@@ -724,7 +724,7 @@ export function CertificatesHub({
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            {t("Cas 1 : Examen du livre (30 questions)")}
+            {t("Cas 1 : Examen du livre (10 questions)")}
           </button>
 
           <button
@@ -864,7 +864,7 @@ export function CertificatesHub({
                           <em>3W, UN BITCOIN</em>
                     </h2>
                     <p className="text-sm text-amber-100/90 leading-relaxed">
-                      {t("Conformément aux règles de la plateforme, l'examen de 30 questions n'est proposé qu'après avoir parcouru les 7 blocs du livre en lecture seule (jamais après le quiz d'orientation).")}
+                      {t("Conformément aux règles de la plateforme, l'examen de 10 questions n'est proposé qu'après avoir parcouru les 7 blocs du livre en lecture seule (jamais après le quiz d'orientation).")}
                     </p>
                   </div>
                 </div>
@@ -960,7 +960,7 @@ export function CertificatesHub({
                     ) : (
                       <CheckCircle2 className="w-4 h-4" />
                     )}
-                    {t("Corriger mes 30 réponses")}
+                    {t("Corriger mes réponses")}
                   </button>
                 </div>
               </form>
@@ -1024,7 +1024,7 @@ export function CertificatesHub({
                   ))}
                 </div>
 
-                {/* Le bouton Établir le certificat N'APPARAÎT QU'À PARTIR DE 28/30 */}
+                {/* Le bouton Établir le certificat N'APPARAÎT QU'À PARTIR DE 9/10 */}
                 {!examResult.passed ? (
                   <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <p className="text-xs sm:text-sm text-slate-300">
@@ -1516,7 +1516,7 @@ export function CertificatesHub({
                             {cert.dateLabel}
                             {cert.type === "livre" &&
                             typeof cert.score === "number"
-                              ? ` • Score ${cert.score}/30`
+                              ? ` • Score ${cert.score}/${cert.totalQuestions ?? 10}`
                               : ""}
                           </p>
                         </div>

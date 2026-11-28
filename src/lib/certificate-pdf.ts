@@ -190,7 +190,7 @@ export function openPrintableCertificatePdf(
       <div class="box">
         <div class="label">Vérification publique (preuve opposable)</div>
         <div class="mono">${escapeHtml(verifyUrl)}</div>
-        <div class="mono">Identifiant : ${escapeHtml(cert.id)}${cert.type === "livre" && typeof cert.score === "number" ? ` • Score : ${cert.score}/${cert.totalQuestions ?? 30}` : ""}</div>
+        <div class="mono">Identifiant : ${escapeHtml(cert.id)}${cert.type === "livre" && typeof cert.score === "number" ? ` • Score : ${cert.score}/${cert.totalQuestions ?? 10}` : ""}</div>
       </div>
     </div>
     <div class="footer">

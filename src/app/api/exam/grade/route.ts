@@ -5,6 +5,7 @@ import {
   isValidSolanaAddress,
 } from "@/lib/certificates-store";
 import { EXAM_PASSING_SCORE } from "@/lib/exam-settings";
+import { createSignedExamPass } from "@/lib/exam-pass-token";
 
 export async function POST(req: NextRequest) {
   try {
@@ -56,7 +57,13 @@ export async function POST(req: NextRequest) {
         score,
         totalQuestions,
       });
-      passToken = passRecord.token;
+      passToken =
+        createSignedExamPass({
+          walletAddress,
+          score,
+          totalQuestions,
+          passedAt: passRecord.passedAt,
+        }) ?? passRecord.token;
     }
 
     return NextResponse.json({

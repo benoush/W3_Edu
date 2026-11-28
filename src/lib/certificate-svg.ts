@@ -59,7 +59,7 @@ export function renderCertificateSvg(
   const dateLabel = escapeXml(formatCertificateDateLabel(record));
   const scoreBadge =
     record.type === "livre" && typeof record.score === "number"
-      ? `${record.score}/${record.totalQuestions ?? 30}`
+      ? `${record.score}/${record.totalQuestions ?? 10}`
       : null;
 
   const trainerSigShort = escapeXml(shortValue(record.trainerSignature, 10, 6));

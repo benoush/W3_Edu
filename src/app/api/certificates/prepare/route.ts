@@ -16,7 +16,12 @@ import {
   type CertificateRecord,
 } from "@/lib/certificates-store";
 import { uploadCertificateToIrys } from "@/lib/irys-uploader";
-import { EXAM_PASSING_SCORE, EXAM_PREVIEW } from "@/lib/exam-settings";
+import { verifySignedExamPass } from "@/lib/exam-pass-token";
+import {
+  EXAM_PASSING_SCORE,
+  EXAM_PREVIEW,
+  EXAM_QUESTION_LIMIT,
+} from "@/lib/exam-settings";
 import { getCertificateSolQuote } from "@/lib/sol-price";
 import {
   buildCanonicalCertificateMessage,
@@ -92,15 +97,28 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const pass = await getExamPassByToken(passToken);
+      const signedPass = passToken ? verifySignedExamPass(passToken) : null;
+      const storedPass = passToken
+        ? await getExamPassByToken(passToken)
+        : null;
+      const pass = signedPass
+        ? {
+            token: passToken,
+            walletAddress: signedPass.walletAddress,
+            score: signedPass.score,
+            totalQuestions: signedPass.totalQuestions,
+            passedAt: signedPass.passedAt,
+          }
+        : storedPass;
       if (
         !pass ||
         pass.walletAddress !== walletAddress ||
-        pass.score < EXAM_PASSING_SCORE
+        pass.score < EXAM_PASSING_SCORE ||
+        pass.totalQuestions !== EXAM_QUESTION_LIMIT
       ) {
         return NextResponse.json(
           {
-            error: `Réussite à l'examen requise : au moins ${EXAM_PASSING_SCORE} bonnes réponses sur ${pass?.totalQuestions ?? 30} sont nécessaires avant d'établir le certificat.`,
+            error: `Réussite à l'examen requise : au moins ${EXAM_PASSING_SCORE} bonnes réponses sur ${EXAM_QUESTION_LIMIT} sont nécessaires avant d'établir le certificat. Repassez l'examen du livre, puis réessayez.`,
           },
           { status: 403 }
         );

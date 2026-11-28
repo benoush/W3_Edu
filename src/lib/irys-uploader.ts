@@ -133,7 +133,7 @@ export function buildCertificateMetadata(
   if (record.type === "livre" && typeof record.score === "number") {
     attributes.push({
       trait_type: "Score examen",
-      value: `${record.score}/${record.totalQuestions ?? 30}`,
+      value: `${record.score}/${record.totalQuestions ?? 10}`,
     });
   }
   if (record.trainerSignature) {
