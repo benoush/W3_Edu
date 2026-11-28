@@ -22,9 +22,11 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className="antialiased">
-        <SolanaWalletProvider>
-          <AppShell>{children}</AppShell>
-        </SolanaWalletProvider>
+        <AppPreferencesProvider>
+          <SolanaWalletProvider>
+            <AppShell>{children}</AppShell>
+          </SolanaWalletProvider>
+        </AppPreferencesProvider>
       </body>
     </html>
   );
