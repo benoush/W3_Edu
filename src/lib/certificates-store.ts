@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
-import path from "path";
 import { PublicKey } from "@solana/web3.js";
+import { DATA_DIR, STORE_PATHS } from "./storage-paths";
 
 export type CertificateType = "livre" | "ecole";
 export type CertificateStatus =
@@ -76,10 +76,9 @@ export interface EnterpriseConsultationRecord {
   createdAt: string;
 }
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const STORE_PATH = path.join(DATA_DIR, "certificates.json");
-const EXAM_PASSES_PATH = path.join(DATA_DIR, "exam-passes.json");
-const CONSULTATIONS_PATH = path.join(DATA_DIR, "consultations.json");
+const STORE_PATH = STORE_PATHS.certificates;
+const EXAM_PASSES_PATH = STORE_PATHS.examPasses;
+const CONSULTATIONS_PATH = STORE_PATHS.consultations;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -396,6 +395,14 @@ export async function listRecentPublicCertificates(
       (b.mintedAt ?? b.issuedAt).localeCompare(a.mintedAt ?? a.issuedAt)
     )
     .slice(0, limit);
+}
+
+/** Lecture administrative de tous les certificats, tous statuts confondus. */
+export async function listAllCertificates(): Promise<CertificateRecord[]> {
+  const records = await readStore();
+  return records.sort((a, b) =>
+    (b.mintedAt ?? b.issuedAt).localeCompare(a.mintedAt ?? a.issuedAt)
+  );
 }
 
 // --- Exam Pass Store (valide côté serveur que le score >= 28/30) ---

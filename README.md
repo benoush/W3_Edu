@@ -39,3 +39,93 @@ npm run dev
 ```
 
 Ouvrez [http://localhost:3000](http://localhost:3000).
+
+## Déploiement
+
+### Ce qui est hébergé où
+
+| Partie | Emplacement |
+| --- | --- |
+| Interface Next.js, examens, examens passes, API | Vercel (`vercel.json`, projet `w3-edu`) |
+| Smart contract `w3-cert` | Compilé en `w3_cert.so`, déployé sur **Solana Devnet** à `CCNysRQDCJR3fCs67Y5emPcNDvsic3Zo282MVgLpHs4D` |
+| Code source Rust | Dépôt Git, dossier `programs/w3-cert/` (Vercel ne le compile pas) |
+| SVG et métadonnées des certificats | Irys / Arweave Devnet |
+| Clés de déploiement du programme | Uniquement sur la machine qui déploie (`programs/w3-cert/*keypair.json`, non versionnées) |
+| Registre local `.data/` | Fichiers de la machine de développement ; **non persistants sur Vercel** |
+
+### Vercel
+
+Le projet est lié à Vercel via `.vercel/project.json`. Variables à définir dans le projet
+(`vercel env add <nom> production,preview`) :
+
+- `NEXT_PUBLIC_SOLANA_RPC_URL` — RPC Devnet ;
+- `NEXT_PUBLIC_W3_CERT_PROGRAM_ID` — identifiant du programme ;
+- `NEXT_PUBLIC_TREASURY_WALLET` — adresse qui reçoit les 5 $ en SOL ;
+- `NEXT_PUBLIC_APP_URL` — URL publique, utilisée dans les QR codes et metadata ;
+- `PLATFORM_SIGNER_PRIVATE_KEY` — clé Ed25519 serveur de la plateforme (tableau JSON de 64 octets). **Indispensable** : sans elle, Vercel génère une nouvelle clé à chaque instance ;
+- `ADMIN_SECRET` — mot de passe de `/admin` ;
+- `IRYS_SOLANA_PRIVATE_KEY` — clé de paiement/upload Irys (optionnelle, mais recommandée) ;
+- `FALLBACK_SOL_USD_PRICE` — prix de repli en USD si les oracles sont indisponibles.
+
+`.vercelignore` exclut les secrets, `.data/`, le dossier Rust et les outils locaux du build.
+
+```bash
+vercel env pull .env.local
+npm run build
+vercel --prod
+```
+
+### Redéploiement automatique (GitHub Actions)
+
+`.github/workflows/vercel-deploy.yml` déploie en production à chaque push sur `main`.
+Les secrets `VERCEL_ORG_ID` et `VERCEL_PROJECT_ID` sont déjà posés sur le dépôt.
+Il reste à créer un **Personal Access Token** Vercel (Vercel → Settings → Tokens →
+Create, avec accès à l’équipe/projet), puis à l’ajouter au dépôt :
+
+```bash
+gh secret set VERCEL_TOKEN -R benoush/W3_Edu
+# colle le token, puis Entrée
+```
+
+Sans `VERCEL_TOKEN`, le workflow affiche un avertissement et ignore le déploiement.
+Avec le token, chaque push sur `main` produit une nouvelle version de l’interface.
+
+### Smart contract
+
+Le binaire est déjà sur Devnet. Pour recompiler et redéployer plus tard :
+
+```bash
+solana airdrop 2 "$(solana-keygen pubkey programs/w3-cert/devnet-deployer.json)" --url devnet
+npm run cert:build
+npm run cert:deploy
+```
+
+Le script refuse explicitement le mainnet. Le compte de configuration du programme est créé
+une seule fois, soit au premier certificat, soit depuis `/admin` avec le bouton
+« Créer la configuration ». L’autorité et le trésorier doivent avoir un peu de SOL Devnet
+pour payer les frais et la rente.
+
+### Administration
+
+`/admin` est protégé par `ADMIN_SECRET` (cookie HMAC `httpOnly`). Une fois connecté :
+
+- lecture de l’état du programme, de l’autorité, du trésorier et du prix ;
+- création de la configuration on-chain si elle n’existe pas ;
+- écriture du prix (en lamports) via l’autorité du programme ;
+- liste des certificats du registre local, confrontés à leur compte on-chain ;
+- révocation d’un certificat émis, avec signature serveur par l’autorité.
+
+⚠️ Le serveur Vercel ne peut pas écrire dans `/var/task` (lecture seule). Le code
+utilise donc `.data/` en local et `/tmp/w3-edu-data` sur Vercel (`src/lib/storage-paths.ts`).
+Ce dossier est inscriptible mais **éphémère et propre à chaque instance** : les
+passes d’examen, brouillons d’école et révocations locales peuvent disparaître ou
+ne pas être visibles d’une requête à l’autre. La vérité des certificats émis reste
+sur Devnet. Pour un usage public durable, brancher une base (Postgres/Neon,
+Vercel KV ou Vercel Blob) sur `certificates-store.ts`.
+
+Solana ne remplace pas cette base : il conserve les certificats émis (identifiant,
+score, statut, URI des métadonnées), pas les passes d’examen ni les brouillons.
+
+⚠️ `IRYS_SOLANA_PRIVATE_KEY` doit correspondre à une adresse Irys financée sur
+Devnet pour que l’upload persistant fonctionne. Sinon le code retombe sur les
+routes locales `/api/certificates/...`, elles aussi non persistantes sur Vercel.

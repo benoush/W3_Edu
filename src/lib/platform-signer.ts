@@ -1,11 +1,10 @@
 import fs from "fs/promises";
-import path from "path";
 import { Keypair } from "@solana/web3.js";
 import nacl from "tweetnacl";
 import { encodeSignatureBase58 } from "./signature-utils";
+import { DATA_DIR, IS_VERCEL, STORE_PATHS } from "./storage-paths";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const PLATFORM_KEYPAIR_PATH = path.join(DATA_DIR, "platform-signer-keypair.json");
+const PLATFORM_KEYPAIR_PATH = STORE_PATHS.platformKeypair;
 
 let cachedPlatformKeypair: Keypair | null = null;
 
@@ -59,6 +58,12 @@ export async function getPlatformSignerKeypair(): Promise<Keypair> {
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     if (code !== "ENOENT") throw err;
+  }
+
+  if (IS_VERCEL) {
+    throw new Error(
+      "PLATFORM_SIGNER_PRIVATE_KEY est obligatoire sur Vercel : une clé générée à la volée serait perdue et changerait l'autorité du programme."
+    );
   }
 
   const fresh = Keypair.generate();

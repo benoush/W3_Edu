@@ -24,10 +24,16 @@ interface Question {
   options: Array<{ id: string; label: string }>;
 }
 
+const DEMO_WALLET = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
+
 export function ExamScreen({
   questions,
+  passingScore,
+  preview,
 }: {
   questions: Question[];
+  passingScore: number;
+  preview: boolean;
 }) {
   const { connected, publicKey } = useWallet();
   const { isBookCompleted } = usePlatform();
@@ -45,19 +51,19 @@ export function ExamScreen({
   const [grading, setGrading] = useState(false);
   const [reviewing, setReviewing] = useState(false);
 
-  if (!connected) {
+  if (!connected && !preview) {
     return (
       <LockedCard sentence="Connectez un wallet pour passer l'examen. Il est gratuit." />
     );
   }
 
-  if (!isBookCompleted) {
+  if (!isBookCompleted && !preview) {
     return (
       <div className="mx-auto max-w-[680px]">
         <h1>Lisez le livre d&apos;abord</h1>
         <p className="mt-4">
-          L&apos;examen de 30 questions s&apos;ouvre après la lecture de 3W, UN
-          BITCOIN.
+          L&apos;examen de {questions.length} questions s&apos;ouvre après la
+          lecture de 3W, UN BITCOIN.
         </p>
         <ButtonLink href="/livre" className="mt-8">
           Ouvrir le livre
@@ -213,7 +219,8 @@ export function ExamScreen({
   const unanswered = questions.filter((item) => !answers[item.id]).length;
 
   const submit = async () => {
-    if (!publicKey) return;
+    const walletAddress = publicKey?.toBase58() ?? (preview ? DEMO_WALLET : "");
+    if (!walletAddress) return;
     setGrading(true);
     setError(null);
     try {
@@ -221,14 +228,14 @@ export function ExamScreen({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          walletAddress: publicKey.toBase58(),
+          walletAddress,
           answers,
         }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Impossible de corriger.");
       writeExamPass({
-        wallet: publicKey.toBase58(),
+        wallet: walletAddress,
         score: data.score,
         totalQuestions: data.totalQuestions,
         passingScore: data.passingScore,
@@ -252,7 +259,7 @@ export function ExamScreen({
       <section className="mx-auto max-w-[680px] pb-16">
         <h1>Relire avant le score</h1>
         <p className="mt-4 max-w-[52ch]">
-          Le score se calcule à l&apos;envoi. 28 bonnes réponses sur{" "}
+          Le score se calcule à l&apos;envoi. {passingScore} bonnes réponses sur{" "}
           {questions.length} ouvrent le certificat. Vous pouvez encore changer
           une réponse.
         </p>

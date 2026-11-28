@@ -1,5 +1,8 @@
 import { PublicKey, Transaction } from "@solana/web3.js";
-import { getPlatformSignerKeypair } from "./platform-signer";
+import {
+  getPlatformSignerKeypair,
+  readPlatformSignerPublicKey,
+} from "./platform-signer";
 import { getTreasuryAddress } from "./sol-price";
 import {
   buildInitializeIx,
@@ -36,6 +39,40 @@ export async function ensureConfigAndPrice(lamports: number): Promise<{
     configExists,
     priceMatches: onChain === BigInt(lamports),
   };
+}
+
+/** Crée une seule fois le compte de configuration on-chain. */
+export async function initializeConfig(lamports: number): Promise<string> {
+  if (!Number.isInteger(lamports) || lamports < 10_000) {
+    throw new Error("Le prix doit être un nombre entier d'au moins 10 000 lamports.");
+  }
+  const authority = await getPlatformSignerKeypair();
+  const treasury = new PublicKey(await getTreasuryAddress());
+  const connection = devnetConnection();
+  if (await connection.getAccountInfo(configPda())) {
+    throw new Error("La configuration existe déjà sur Devnet. Utilise le formulaire de prix.");
+  }
+  const { blockhash, lastValidBlockHeight } =
+    await connection.getLatestBlockhash("confirmed");
+  const transaction = new Transaction({
+    feePayer: authority.publicKey,
+    blockhash,
+    lastValidBlockHeight,
+  }).add(
+    buildInitializeIx({
+      authority: authority.publicKey,
+      treasury,
+      rentPayer: authority.publicKey,
+      lamports,
+    })
+  );
+  transaction.sign(authority);
+  const signature = await connection.sendRawTransaction(transaction.serialize());
+  await connection.confirmTransaction(
+    { signature, blockhash, lastValidBlockHeight },
+    "confirmed"
+  );
+  return signature;
 }
 
 export async function buildBookIssueTransaction(params: {
@@ -149,13 +186,20 @@ export async function readChainOverview() {
     connection.getAccountInfo(W3_CERT_PROGRAM_ID),
     connection.getAccountInfo(configPda()),
   ]);
+  const decoded = config ? decodeConfigAccount(config.data) : null;
+  const authorityAddress = decoded?.authority ?? (await readPlatformSignerPublicKey());
+  const authorityLamports = authorityAddress
+    ? await connection.getBalance(new PublicKey(authorityAddress)).catch(() => null)
+    : null;
   return {
     programId: W3_CERT_PROGRAM_ID.toBase58(),
     cluster: "devnet",
     executable: Boolean(program?.executable),
     programLamports: program?.lamports ?? 0,
-    config: config ? decodeConfigAccount(config.data) : null,
+    config: decoded,
     configAddress: configPda().toBase58(),
+    authorityAddress,
+    authorityLamports,
   };
 }
 

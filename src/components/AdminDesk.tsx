@@ -108,6 +108,163 @@ export function AdminPriceForm({ currentLamports }: { currentLamports: number | 
   );
 }
 
+export function AdminInitForm({
+  suggestedLamports,
+}: {
+  suggestedLamports: number | null;
+}) {
+  const router = useRouter();
+  const [lamports, setLamports] = useState(
+    suggestedLamports ? String(suggestedLamports) : ""
+  );
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <form
+      className="mt-4 max-w-[420px] space-y-4"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        setError(null);
+        setMessage(null);
+        try {
+          const response = await fetch("/api/admin/initialize", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lamports: Number(lamports) }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Configuration non créée.");
+          setMessage("Configuration créée sur Devnet.");
+          router.refresh();
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Configuration non créée.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <Field
+        id="init-lamports"
+        label="Prix initial en lamports"
+        inputMode="numeric"
+        value={lamports}
+        onChange={(event) => setLamports(event.target.value)}
+        hint="1 SOL = 1 000 000 000 lamports. Le premier certificat réécrit ce prix à 5 $."
+        required
+      />
+      {error && <p className="text-revoked">{error}</p>}
+      {message && <p>{message}</p>}
+      <Button type="submit" disabled={busy}>
+        Créer la configuration
+      </Button>
+    </form>
+  );
+}
+
+export interface AdminCertificateRow {
+  id: string;
+  learnerName: string;
+  courseName: string;
+  localStatus: string;
+  onChain: "issued" | "revoked" | "pending" | "absent";
+  certificateAddress: string;
+  issuedAt: string;
+  score?: number;
+  total?: number;
+}
+
+const STATUS_LABELS: Record<AdminCertificateRow["onChain"], string> = {
+  issued: "Émis sur Devnet",
+  revoked: "Révoqué sur Devnet",
+  pending: "En attente de signature",
+  absent: "Absent de la chaîne",
+};
+
+export function AdminCertificateList({
+  certificates,
+}: {
+  certificates: AdminCertificateRow[];
+}) {
+  const router = useRouter();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<string | null>(null);
+
+  if (certificates.length === 0) {
+    return <p className="mt-4">Aucun certificat dans le registre local.</p>;
+  }
+
+  return (
+    <div className="mt-4 space-y-5">
+      {certificates.map((cert) => (
+        <div key={cert.id} className="rounded-2xl border border-stone p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-medium">{cert.id}</p>
+            <span className="text-[13px] text-ink/70">
+              {STATUS_LABELS[cert.onChain]}
+            </span>
+          </div>
+          <p className="mt-2 text-[15px]">{cert.learnerName}</p>
+          <p className="text-[14px] text-ink/70">{cert.courseName}</p>
+          {typeof cert.score === "number" && (
+            <p className="mt-1 text-[14px]">
+              Score : {cert.score}/{cert.total ?? 30}
+            </p>
+          )}
+          <p className="mt-1 break-all text-[13px] text-ink/70">
+            Compte : {cert.certificateAddress}
+          </p>
+          {cert.onChain === "issued" && (
+            <form
+              className="mt-4 space-y-3"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setBusyId(cert.id);
+                setResult(null);
+                try {
+                  const response = await fetch("/api/admin/revoke", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      id: cert.id,
+                      reason: reasons[cert.id] || "",
+                    }),
+                  });
+                  const data = await response.json();
+                  if (!response.ok) throw new Error(data.error || "Révocation impossible.");
+                  setResult(`${cert.id} révoqué sur Devnet.`);
+                  router.refresh();
+                } catch (err) {
+                  setResult(err instanceof Error ? err.message : "Révocation impossible.");
+                } finally {
+                  setBusyId(null);
+                }
+              }}
+            >
+              <Field
+                id={`revoke-reason-${cert.id}`}
+                label="Motif de révocation"
+                value={reasons[cert.id] || ""}
+                onChange={(event) =>
+                  setReasons((current) => ({ ...current, [cert.id]: event.target.value }))
+                }
+                hint="Le motif est écrit dans le registre local, pas dans le compte on-chain."
+              />
+              <Button type="submit" variant="secondary" disabled={busyId === cert.id}>
+                Révoquer
+              </Button>
+            </form>
+          )}
+        </div>
+      ))}
+      {result && <p>{result}</p>}
+    </div>
+  );
+}
+
 export function AdminLogout() {
   const router = useRouter();
   return (

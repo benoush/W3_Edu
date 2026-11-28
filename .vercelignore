@@ -1,0 +1,21 @@
+# Secrets et état local : jamais envoyés dans le build Vercel
+.env
+.env.*
+.data/
+.vercel/
+*.log
+tsconfig.tsbuildinfo
+
+# Le programme Rust vit sur Solana, pas dans le déploiement web.
+# Les keypairs restent sur la machine de déploiement du programme.
+programs/
+scripts/
+
+# Outils locaux
+.git/
+.claude/
+.cursor/
+.concord/
+.impeccable/
+node_modules/
+.next/
