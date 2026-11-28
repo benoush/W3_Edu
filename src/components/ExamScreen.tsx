@@ -3,6 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  RotateCcw,
+  XCircle,
+} from "lucide-react";
 import { writeExamPass } from "@/lib/exam-pass";
 import { usePlatform } from "./SolanaWalletProvider";
 import { Button, ButtonLink } from "./ui/Button";
@@ -67,60 +75,141 @@ export function ExamScreen({
   if (result) {
     const ok = result.passed;
     return (
-      <section className="mx-auto max-w-[680px] text-center">
-        <p className="font-display text-[96px] leading-none font-semibold">
-          {result.score}
-        </p>
-        <p className="mt-2">sur {result.totalQuestions}</p>
-        {ok ? (
-          <>
-            <p className="mt-6">
-              Score atteint.{" "}
-              {preview
-                ? "Voici le rendu du certificat, sans paiement ni transaction."
-                : "Vous pouvez établir le certificat."}
-            </p>
-            {preview ? (
-              <ButtonLink
-                href={`/apercu-certificat?score=${result.score}`}
-                variant="accent"
-                className="mt-8"
-              >
-                Voir l&apos;aperçu du certificat
-              </ButtonLink>
+      <section className="grid gap-6 pb-16 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div
+          className={`rounded-[2rem] border p-6 shadow-sm sm:p-9 lg:p-10 ${
+            ok
+              ? "border-sage/30 bg-gradient-to-br from-sage/20 via-paper to-amber/15"
+              : "border-amber/30 bg-gradient-to-br from-amber/20 via-paper to-sage/10"
+          }`}
+        >
+          <p
+            className={`inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/70 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${
+              ok ? "text-sage-deep" : "text-ink/70"
+            }`}
+          >
+            {ok ? (
+              <CheckCircle2 className="h-4 w-4" aria-hidden />
             ) : (
-              <Button
-                variant="accent"
-                className="mt-8"
-                onClick={() => router.push("/certificat/nouveau")}
-              >
-                Établir le certificat
-              </Button>
+              <XCircle className="h-4 w-4" aria-hidden />
             )}
-          </>
-        ) : (
-          <>
-            <p className="mt-6">
-              Vous avez {result.score} sur {result.totalQuestions}. Il faut au
-              moins {result.passingScore} pour le certificat. Relisez le livre
-              et repassez l&apos;examen, il est gratuit.
-            </p>
-            <ButtonLink href="/livre" variant="secondary" className="mt-8">
-              Relire le livre
-            </ButtonLink>
-            <button
-              type="button"
-              className="mt-4 block w-full underline-offset-4 hover:underline"
-              onClick={() => {
-                setResult(null);
-                setAnswers({});
-                setIndex(0);
-              }}
+            {ok ? "Examen réussi" : "Examen terminé"}
+          </p>
+          <h1 className="mt-5 max-w-[20ch] text-3xl sm:text-4xl">
+            {ok ? "Félicitations, vous avez réussi." : "Chaque tentative fait progresser."}
+          </h1>
+          <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-ink/70">
+            {ok
+              ? "Votre résultat atteint le seuil requis. Vous pouvez maintenant établir votre certificat."
+              : `Le certificat s’ouvre à partir de ${result.passingScore} bonnes réponses. Relisez les notions, puis repassez l’examen gratuitement.`}
+          </p>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/75 bg-white/75 p-5 text-center shadow-sm">
+              <span className="font-display text-6xl font-bold leading-none text-ink sm:text-7xl">
+                {result.score}
+              </span>
+              <span className="mt-2 text-sm font-medium text-ink/60">
+                sur {result.totalQuestions}
+              </span>
+            </div>
+            <div className="flex flex-col justify-center rounded-2xl border border-white/75 bg-white/75 p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-semibold text-ink">Votre score</span>
+                <span className="font-medium text-ink/60">
+                  Seuil : {result.passingScore}/{result.totalQuestions}
+                </span>
+              </div>
+              <div
+                className="relative mt-4 h-3 overflow-hidden rounded-full bg-stone"
+                role="progressbar"
+                aria-label={`Score ${result.score} sur ${result.totalQuestions}`}
+                aria-valuenow={result.score}
+                aria-valuemin={0}
+                aria-valuemax={result.totalQuestions}
+              >
+                <div
+                  className={`h-full rounded-full transition-[width] ${
+                    ok ? "bg-sage-deep" : "bg-amber"
+                  }`}
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((result.score / result.totalQuestions) * 100)
+                    )}%`,
+                  }}
+                />
+              </div>
+              <p className="mt-3 text-sm text-ink/60">
+                {ok
+                  ? `${result.score - result.passingScore} point(s) au-dessus du seuil requis.`
+                  : `${Math.max(0, result.passingScore - result.score)} bonne(s) réponse(s) à gagner pour atteindre le seuil.`}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <aside
+          className={`self-start rounded-[2rem] border bg-white p-5 shadow-sm sm:p-6 ${
+            ok ? "border-sage/25" : "border-stone"
+          }`}
+        >
+          <span
+            className={`grid h-12 w-12 place-items-center rounded-2xl ${
+              ok ? "bg-sage/15 text-sage-deep" : "bg-amber/20 text-ink"
+            }`}
+          >
+            {ok ? (
+              <Award className="h-6 w-6" aria-hidden />
+            ) : (
+              <BookOpen className="h-6 w-6" aria-hidden />
+            )}
+          </span>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">
+            Prochaine étape
+          </p>
+          <h2 className="mt-2 font-display text-xl font-semibold">
+            {ok ? "Établir votre certificat" : "Revoir le livre"}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink/65">
+            {ok
+              ? "Vérifiez les informations de votre certificat avant de le signer et de le publier."
+              : "Reprenez les chapitres à votre rythme. Vous pourrez repasser l’examen sans frais."}
+          </p>
+          {ok ? (
+            <Button
+              variant="accent"
+              className="mt-6 w-full gap-2"
+              onClick={() => router.push("/certificat/nouveau")}
             >
-              Repasser l&apos;examen
-            </button>
-          </>
-        )}
+              Établir le certificat
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Button>
+          ) : (
+            <>
+              <ButtonLink href="/livre" variant="secondary" className="mt-6 w-full gap-2">
+                <BookOpen className="h-4 w-4" aria-hidden />
+                Relire le livre
+              </ButtonLink>
+              <Button
+                className="mt-3 w-full gap-2"
+                onClick={() => {
+                  setResult(null);
+                  setAnswers({});
+                  setIndex(0);
+                }}
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden />
+                Repasser l&apos;examen
+              </Button>
+            </>
+          )}
+          <p className="mt-5 border-t border-stone pt-4 text-xs leading-relaxed text-ink/55">
+            {ok
+              ? "Le certificat est une attestation éducative, pas un diplôme d’État."
+              : "Vous gardez votre résultat actuel; une nouvelle tentative ne coûte rien."}
+          </p>
+        </aside>
       </section>
     );
   }
