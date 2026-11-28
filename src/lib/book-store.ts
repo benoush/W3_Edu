@@ -14,6 +14,8 @@ const INFO_PATH = path.join(BOOK_DIR, "info.json");
 
 const PDF_OBJECT_KEY = "3w-un-bitcoin.pdf";
 const INFO_OBJECT_KEY = "info.json";
+const PDF_KV_KEY = "book:pdf";
+const INFO_KV_KEY = "book:info";
 
 export const BOOK_MAX_BYTES = 30 * 1024 * 1024;
 
@@ -22,6 +24,20 @@ export interface BookAssetInfo {
   size: number;
   uploadedAt: string;
   pageCount?: number | null;
+}
+
+interface KvSettings {
+  accountId: string;
+  namespaceId: string;
+  apiToken: string;
+}
+
+function kvSettings(): KvSettings | null {
+  const accountId = process.env.CF_ACCOUNT_ID?.trim();
+  const namespaceId = process.env.CF_KV_NAMESPACE_ID?.trim();
+  const apiToken = process.env.CF_API_TOKEN?.trim();
+  if (!accountId || !namespaceId || !apiToken) return null;
+  return { accountId, namespaceId, apiToken };
 }
 
 interface R2Settings {
@@ -40,9 +56,57 @@ function r2Settings(): R2Settings | null {
   return { accountId, accessKeyId, secretAccessKey, bucket };
 }
 
-/** R2 quand les quatre variables sont présentes, sinon le dossier local. */
+/** KV d’abord, puis R2, sinon le dossier local. */
 export function bookStorageLabel(): string {
-  return r2Settings() ? "Cloudflare R2 (durable)" : "Local (.data, temporaire)";
+  if (kvSettings()) return "Cloudflare KV (durable)";
+  if (r2Settings()) return "Cloudflare R2 (durable)";
+  return "Local (.data, temporaire)";
+}
+
+function kvUrl(settings: KvSettings, key: string): string {
+  // CF_API_BASE_URL sert seulement aux tests locaux avec un serveur factice.
+  const base = (
+    process.env.CF_API_BASE_URL?.trim() || "https://api.cloudflare.com/client/v4"
+  ).replace(/\/$/, "");
+  return `${base}/accounts/${settings.accountId}/storage/kv/namespaces/${settings.namespaceId}/values/${encodeURIComponent(key)}`;
+}
+
+async function readKv(settings: KvSettings, key: string): Promise<Buffer | null> {
+  const response = await fetch(kvUrl(settings, key), {
+    headers: {
+      Authorization: `Bearer ${settings.apiToken}`,
+      Accept: "application/octet-stream",
+    },
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`Cloudflare KV : lecture impossible (${response.status}).`);
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
+async function writeKv(
+  settings: KvSettings,
+  key: string,
+  bytes: Buffer
+): Promise<void> {
+  const body = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength
+  ) as ArrayBuffer;
+  const response = await fetch(kvUrl(settings, key), {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${settings.apiToken}`,
+      "Content-Type": "application/octet-stream",
+    },
+    body,
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new Error(`Cloudflare KV : écriture impossible (${response.status}).`);
+  }
 }
 
 let clientCache: { fingerprint: string; client: S3Client } | null = null;
@@ -121,22 +185,32 @@ async function readLocal(filePath: string): Promise<Buffer | null> {
   }
 }
 
-async function readAsset(objectKey: string, localPath: string) {
-  const settings = r2Settings();
-  return settings
-    ? readR2(settings, objectKey)
-    : readLocal(localPath);
+async function readAsset(
+  objectKey: string,
+  kvKey: string,
+  localPath: string
+): Promise<Buffer | null> {
+  const kv = kvSettings();
+  if (kv) return readKv(kv, kvKey);
+  const r2 = r2Settings();
+  return r2 ? readR2(r2, objectKey) : readLocal(localPath);
 }
 
 async function writeAsset(
   objectKey: string,
+  kvKey: string,
   localPath: string,
   bytes: Buffer,
   contentType: string
 ): Promise<void> {
-  const settings = r2Settings();
-  if (settings) {
-    await writeR2(settings, objectKey, bytes, contentType);
+  const kv = kvSettings();
+  if (kv) {
+    await writeKv(kv, kvKey, bytes);
+    return;
+  }
+  const r2 = r2Settings();
+  if (r2) {
+    await writeR2(r2, objectKey, bytes, contentType);
     return;
   }
   await fs.mkdir(BOOK_DIR, { recursive: true });
@@ -144,7 +218,7 @@ async function writeAsset(
 }
 
 export async function getBookAssetInfo(): Promise<BookAssetInfo | null> {
-  const raw = await readAsset(INFO_OBJECT_KEY, INFO_PATH);
+  const raw = await readAsset(INFO_OBJECT_KEY, INFO_KV_KEY, INFO_PATH);
   if (!raw) return null;
   try {
     const info = JSON.parse(raw.toString("utf8")) as BookAssetInfo;
@@ -157,7 +231,7 @@ export async function getBookAssetInfo(): Promise<BookAssetInfo | null> {
 }
 
 export async function readBookPdf(): Promise<Buffer | null> {
-  return readAsset(PDF_OBJECT_KEY, PDF_PATH);
+  return readAsset(PDF_OBJECT_KEY, PDF_KV_KEY, PDF_PATH);
 }
 
 export async function saveBookPdf(file: {
@@ -181,9 +255,16 @@ export async function saveBookPdf(file: {
     pageCount: null,
   };
 
-  await writeAsset(PDF_OBJECT_KEY, PDF_PATH, bytes, "application/pdf");
+  await writeAsset(
+    PDF_OBJECT_KEY,
+    PDF_KV_KEY,
+    PDF_PATH,
+    bytes,
+    "application/pdf"
+  );
   await writeAsset(
     INFO_OBJECT_KEY,
+    INFO_KV_KEY,
     INFO_PATH,
     Buffer.from(JSON.stringify(info, null, 2), "utf8"),
     "application/json"
@@ -199,6 +280,7 @@ export async function setBookPageCount(pageCount: number): Promise<void> {
   };
   await writeAsset(
     INFO_OBJECT_KEY,
+    INFO_KV_KEY,
     INFO_PATH,
     Buffer.from(JSON.stringify({ ...info, pageCount }, null, 2), "utf8"),
     "application/json"

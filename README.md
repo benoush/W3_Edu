@@ -146,29 +146,34 @@ les jetons du livre. En son absence, `ADMIN_SECRET` est utilisé.
 
 #### Stockage du PDF
 
-Le PDF est stocké dans un **bucket Cloudflare R2 privé** dès que `R2_ACCOUNT_ID`,
-`R2_BUCKET`, `R2_ACCESS_KEY_ID` et `R2_SECRET_ACCESS_KEY` sont définis. Aucune URL
-publique ne pointe vers lui : les routes `/api/book/*` le lisent côté serveur avec
-l’API S3 et ne renvoient que des pages PNG filigranées. Le panneau « Livre » affiche
-le backend actif (`Cloudflare R2 (durable)` ou `Local (.data, temporaire)`).
+Le PDF est stocké dans un **namespace Cloudflare Workers KV** dès que
+`CF_ACCOUNT_ID`, `CF_KV_NAMESPACE_ID` et `CF_API_TOKEN` sont définis. Aucune URL
+publique ne pointe vers lui : les routes `/api/book/*` le lisent côté serveur via
+l’API Cloudflare et ne renvoient que des pages PNG filigranées. Le panneau « Livre »
+affiche le backend actif (`Cloudflare KV (durable)`, `Cloudflare R2 (durable)` ou
+`Local (.data, temporaire)`).
 
-Création du bucket et du jeton (une seule fois) :
+Création du namespace et du jeton (une seule fois) :
 
 ```bash
 cf auth login
-cf r2 buckets create --name w3-edu-book
-# Dashboard Cloudflare > R2 > Manage R2 API Tokens > Create API token
-# Permission « Object Read & Write », limitée au bucket w3-edu-book.
+cf kv namespaces create --title w3-edu-book
+# Dashboard Cloudflare > My Profile > API Tokens > Create Token
+# Permission « Workers KV Storage Edit » sur le compte.
 ```
 
-Puis définir les quatre variables dans Vercel (secret pour la clé privée) et
-redéployer. Sans R2, le repli reste `.data/book` en local et
-`/tmp/w3-edu-data/book` sur Vercel (`src/lib/storage-paths.ts`) : ce dossier est
+Puis définir les trois variables dans Vercel (`CF_API_TOKEN` comme secret) et
+redéployer. KV est cohérent à terme : après un import, le nouveau PDF peut mettre
+jusqu’à 60 secondes à apparaître selon la région. `R2_ACCOUNT_ID`, `R2_BUCKET`,
+`R2_ACCESS_KEY_ID` et `R2_SECRET_ACCESS_KEY` restent une alternative si un compte
+R2 est activé ; KV est utilisé en priorité. Sans ces services, le repli reste
+`.data/book` en local et `/tmp/w3-edu-data/book` sur Vercel
+(`src/lib/storage-paths.ts`) : ce dossier est
 inscriptible mais **éphémère et propre à chaque instance**. Le même avertissement
 vaut pour les passes d’examen, brouillons d’école et révocations locales, qui
 peuvent disparaître ou ne pas être visibles d’une requête à l’autre. La vérité des
 certificats émis reste sur Devnet. Pour un usage public durable, brancher aussi une
-base (Postgres/Neon, KV ou Blob) sur `certificates-store.ts`.
+base (Postgres/Neon par exemple) sur `certificates-store.ts`.
 
 Solana ne remplace pas cette base : il conserve les certificats émis (identifiant,
 score, statut, URI des métadonnées), pas les passes d’examen ni les brouillons.

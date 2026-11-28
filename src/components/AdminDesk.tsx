@@ -350,7 +350,7 @@ export function AdminBookUpload({
             type="file"
             accept="application/pdf,.pdf"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            hint="30 Mo maximum. Le fichier reste hors du dossier public."
+            hint="30 Mo maximum. Fichier privé ; propagation jusqu’à 60 s selon le stockage."
             required
           />
           {error && <p className="text-revoked">{error}</p>}

@@ -38,7 +38,7 @@ Navigateur, wallet Solana déjà installé (Phantom, Solflare, Backpack ou autre
 - Nom public définitif, s'il diffère de 3W : non décidé.
 - Tarif en francs de la séance entreprise : non décidé. Affiché à part, rempli par l'équipe.
 - Pas de nouvelles leçons au-delà des cinq écrites.
-- Le lecteur de démonstration montre des blocs de synthèse ; dès l'import du PDF par l'administration, `/livre` bascule sur le lecteur payant (5 USD en SOL, Devnet) avec pages filigranées servies en images, sans exposition du PDF source. Le PDF source est conservé dans un bucket Cloudflare R2 privé, pas sur le disque éphémère de Vercel.
+- Le lecteur de démonstration montre des blocs de synthèse ; dès l'import du PDF par l'administration, `/livre` bascule sur le lecteur payant (5 USD en SOL, Devnet) avec pages filigranées servies en images, sans exposition du PDF source. Le PDF source est conservé dans Cloudflare Workers KV (gratuit, sans carte), pas sur le disque éphémère de Vercel.
 - Aucun lecteur web ne peut empêcher une capture d'écran externe ; le filigrane permet d'identifier l'origine d'une fuite.
 
 ## Brand Commitments
