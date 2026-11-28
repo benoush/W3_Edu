@@ -21,13 +21,7 @@ const ICONS = {
   session: LockKeyhole,
 } as const;
 
-export function AdminSidebar({
-  current,
-  signedIn,
-}: {
-  current: AdminPanelId;
-  signedIn: boolean;
-}) {
+export function AdminSidebar({ current }: { current: AdminPanelId }) {
   return (
     <aside className="border-b border-stone bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-72 lg:border-r lg:border-b-0">
       <div className="px-6 py-7">
@@ -37,7 +31,7 @@ export function AdminSidebar({
       <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-1 lg:px-3 lg:pb-0">
         {ADMIN_PANELS.map(({ id, label }) => {
           const Icon = ICONS[id];
-          const active = current === id || (!signedIn && id === "session");
+          const active = current === id;
           return (
             <Link
               key={id}

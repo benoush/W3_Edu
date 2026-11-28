@@ -12,12 +12,12 @@ import {
   CERT_STATUS_ISSUED,
   CERT_STATUS_REVOKED,
 } from "@/lib/w3-cert";
+import { AdminLoginScreen } from "@/components/admin/AdminLoginScreen";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import {
   AdminBookUpload,
   AdminCertificateList,
   AdminInitForm,
-  AdminLogin,
   AdminLogout,
   AdminPriceForm,
   type AdminCertificateRow,
@@ -51,35 +51,25 @@ function Help({ children }: { children: React.ReactNode }) {
   );
 }
 
-function readOnlyNotice() {
-  return (
-    <div className="space-y-4">
-      <Help>
-        Les lectures sont publiques : l’état de la chaîne et le registre des
-        certificats sont visibles sans session. Toute écriture — prix,
-        révocation, import du PDF — exige le mot de passe serveur et un cookie
-        signé valable 12 heures.
-      </Help>
-    </div>
-  );
-}
-
 export default async function AdminPage({
   searchParams,
 }: {
   searchParams: Promise<{ panel?: string }>;
 }) {
-  const [{ panel }, overview, signedIn, authority, records] = await Promise.all([
-    searchParams,
+  const [{ panel }, signedIn] = await Promise.all([searchParams, isAdmin()]);
+  const current = isAdminPanelId(panel) ? panel : "overview";
+  const meta = ADMIN_PANELS.find((item) => item.id === current)!;
+  const secretReady = Boolean(adminSecret());
+
+  // Avant connexion : uniquement le formulaire, sans sidebar ni donnée lue.
+  if (!signedIn) return <AdminLoginScreen secretConfigured={secretReady} />;
+
+  const [overview, authority, records] = await Promise.all([
     readChainOverview(),
-    isAdmin(),
     readPlatformSignerPublicKey(),
     listAllCertificates(),
   ]);
-  const current = isAdminPanelId(panel) ? panel : "overview";
-  const meta = ADMIN_PANELS.find((item) => item.id === current)!;
   const connection = devnetConnection();
-  const secretReady = Boolean(adminSecret());
 
   const priceSol =
     overview.config == null
@@ -230,31 +220,25 @@ export default async function AdminPage({
               />
             </dl>
 
-            {signedIn ? (
-              <div>
-                <h2>Variables du déploiement</h2>
-                <Help>
-                  Seule la présence est affichée, jamais la valeur. Sur Vercel,
-                  la clé de signature doit venir d’une variable serveur : le
-                  fichier local <span className="font-medium">.data/</span> n’y
-                  survit pas.
-                </Help>
-                <ul className="mt-4 max-w-[620px] space-y-2">
-                  {environment.map((item) => (
-                    <li key={item.label} className="flex justify-between gap-4">
-                      <span className="break-all">{item.label}</span>
-                      <span className={item.ready ? "text-sage-deep" : "text-revoked"}>
-                        {item.ready ? "présente" : "absente"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
+            <div>
+              <h2>Variables du déploiement</h2>
               <Help>
-                Ouvre une session pour vérifier la présence des variables serveur.
+                Seule la présence est affichée, jamais la valeur. Sur Vercel,
+                la clé de signature doit venir d’une variable serveur : le
+                fichier local <span className="font-medium">.data/</span> n’y
+                survit pas.
               </Help>
-            )}
+              <ul className="mt-4 max-w-[620px] space-y-2">
+                {environment.map((item) => (
+                  <li key={item.label} className="flex justify-between gap-4">
+                    <span className="break-all">{item.label}</span>
+                    <span className={item.ready ? "text-sage-deep" : "text-revoked"}>
+                      {item.ready ? "présente" : "absente"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <div>
               <h2>Où vit chaque partie</h2>
@@ -283,7 +267,7 @@ export default async function AdminPage({
         );
 
       case "price":
-        return signedIn ? (
+        return (
           <div className="space-y-4">
             <Help>
               Le prix du certificat est stocké dans le compte de configuration
@@ -295,11 +279,6 @@ export default async function AdminPage({
             ) : (
               <AdminPriceForm currentLamports={overview.config.lamports} />
             )}
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {readOnlyNotice()}
-            <AdminLogin />
           </div>
         );
 
@@ -313,10 +292,7 @@ export default async function AdminPage({
               {certificates.length > 1 ? "s" : ""} enregistré
               {certificates.length > 1 ? "s" : ""}.
             </Help>
-            <AdminCertificateList certificates={certificates} canRevoke={signedIn} />
-            {!signedIn && (
-              <Help>Ouvre une session pour révoquer un certificat.</Help>
-            )}
+            <AdminCertificateList certificates={certificates} />
           </div>
         );
 
@@ -329,7 +305,7 @@ export default async function AdminPage({
               PDF importé reste hors du dossier public ; les lecteurs ne reçoivent
               que des pages rendues et filigranées.
             </Help>
-            <AdminBookUpload info={bookAsset} canEdit={signedIn} />
+            <AdminBookUpload info={bookAsset} />
           </div>
         );
 
@@ -343,21 +319,10 @@ export default async function AdminPage({
               un cookie <span className="font-medium">httpOnly</span> signé est
               posé pour 12 heures ; toutes les écritures l’exigent.
             </Help>
-            {secretReady ? (
-              signedIn ? (
-                <div className="space-y-3">
-                  <p className="text-sage-deep">Session ouverte.</p>
-                  <AdminLogout />
-                </div>
-              ) : (
-                <AdminLogin />
-              )
-            ) : (
-              <p className="max-w-[72ch] text-revoked">
-                ADMIN_SECRET est absent : le mode lecture seule reste disponible,
-                aucune écriture n’est possible.
-              </p>
-            )}
+            <div className="space-y-3">
+              <p className="text-sage-deep">Session ouverte.</p>
+              <AdminLogout />
+            </div>
           </div>
         );
     }
@@ -365,7 +330,7 @@ export default async function AdminPage({
 
   return (
     <div className="min-h-screen bg-paper lg:pl-72">
-      <AdminSidebar current={current} signedIn={signedIn} />
+      <AdminSidebar current={current} />
       <div className="mx-auto max-w-[1120px] px-5 py-10 sm:px-8 lg:px-10">
         <header>
           <p className="text-[12px] font-semibold tracking-[0.12em] text-ink/50 uppercase">
