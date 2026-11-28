@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { FileDown, Loader2, Search } from "lucide-react";
 import { shortenAddress } from "@/lib/format";
-import type { PublicCertificateDto } from "@/lib/certificate-pdf";
+import {
+  openPrintableCertificatePdf,
+  type PublicCertificateDto,
+} from "@/lib/certificate-pdf";
 import { ButtonLink } from "./ui/Button";
 import { WalletConnectGate } from "./WalletConnectGate";
 
@@ -143,14 +146,14 @@ function MyCertificatesList() {
                 >
                   Voir / vérifier
                 </ButtonLink>
-                <a
-                  href={`/api/certificates/${encodeURIComponent(certificate.id)}/pdf`}
-                  download={`certificat-${certificate.id}.pdf`}
-                  className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-paper"
+                <button
+                  type="button"
+                  onClick={() => void openPrintableCertificatePdf(certificate)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-paper"
                 >
                   <FileDown className="h-4 w-4" />
                   Télécharger le PDF
-                </a>
+                </button>
               </div>
             </div>
           </article>

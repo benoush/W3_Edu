@@ -9,7 +9,13 @@ export async function buildCertificatePdfFromSvg(
   svg: string,
   certificateId: string
 ): Promise<Uint8Array> {
-  const png = await sharp(Buffer.from(svg))
+  // librsvg (utilisé par sharp) ne sait pas interpréter les @font-face data
+  // URI et rend alors des zéros à la place du texte. On retire ce bloc pour
+  // laisser les polices système faire le rendu côté serveur. Le PDF principal
+  // reste généré dans le navigateur depuis le SVG avec ses polices embarquées.
+  const rasterizableSvg = svg.replace(/<style>[\s\S]*?<\/style>/, "");
+
+  const png = await sharp(Buffer.from(rasterizableSvg))
     .resize({ width: 2400 })
     .png({ compressionLevel: 9 })
     .toBuffer();
