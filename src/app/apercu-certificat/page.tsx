@@ -1,4 +1,9 @@
+import { resolveAppBaseUrl } from "@/lib/app-url";
 import { renderCertificateSvg } from "@/lib/certificate-svg";
+import {
+  EXAM_PASSING_SCORE,
+  EXAM_QUESTION_LIMIT,
+} from "@/lib/exam-settings";
 import type { CertificateRecord } from "@/lib/certificates-store";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +17,11 @@ export default async function CertificatePreviewPage({
   searchParams: Promise<{ score?: string }>;
 }) {
   const params = await searchParams;
+  const requested = Number(params.score);
   const score =
-    Number.isFinite(Number(params.score)) && Number(params.score) >= 0
-      ? Math.min(Math.floor(Number(params.score)), 1)
-      : 1;
+    Number.isFinite(requested) && requested >= 0
+      ? Math.min(Math.floor(requested), EXAM_QUESTION_LIMIT)
+      : EXAM_PASSING_SCORE;
 
   const record: CertificateRecord = {
     id: "CERT-DEMO-APERCU",
@@ -27,7 +33,7 @@ export default async function CertificatePreviewPage({
     trainerName: "AGODO Koffi Vergès",
     examDate: new Date().toISOString().slice(0, 10),
     score,
-    totalQuestions: 1,
+    totalQuestions: EXAM_QUESTION_LIMIT,
     walletAddress: DEMO_WALLET,
     trainerWalletAddress: PLATFORM_WALLET,
     payerRole: "apprenant",
@@ -39,20 +45,21 @@ export default async function CertificatePreviewPage({
     storage: "local",
   };
 
-  const svg = renderCertificateSvg(record);
+  const svg = renderCertificateSvg(record, resolveAppBaseUrl());
   const downloadUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
   return (
     <section className="pb-16">
       <h1>Aperçu du certificat</h1>
       <p className="mt-4 max-w-[62ch]">
-        Rendu de démonstration avec une question et un score de {score}/1.
-        Aucun paiement, aucune signature et aucune transaction Solana ne sont
-        effectués. Le QR code pointe vers la page de vérification.
+        Rendu de démonstration avec {EXAM_QUESTION_LIMIT} questions et un score
+        de {score}/{EXAM_QUESTION_LIMIT}. Aucun paiement, aucune signature et
+        aucune transaction Solana ne sont effectués. Le QR code pointe vers la
+        page de vérification.
       </p>
       <p className="mt-3 max-w-[62ch] text-revoked">
-        Aperçu sans transaction : le programme sur Devnet exige 9 bonnes
-        réponses sur 10 pour émettre un vrai certificat.
+        Aperçu sans transaction : le programme sur Devnet exige {EXAM_PASSING_SCORE}{" "}
+        bonnes réponses sur {EXAM_QUESTION_LIMIT} pour émettre un vrai certificat.
       </p>
 
       <div

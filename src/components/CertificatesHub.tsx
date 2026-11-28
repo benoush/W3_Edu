@@ -121,6 +121,7 @@ export function CertificatesHub({
     passingScore: number;
     passed: boolean;
     passToken?: string;
+    passedAt?: string;
     themeBreakdown: Array<{ theme: string; correct: number; total: number }>;
   } | null>(null);
   const [bookLearnerName, setBookLearnerName] = useState("");
@@ -303,7 +304,10 @@ export function CertificatesHub({
       setSolQuote(quote);
 
       const certificateId = makeClientCertId();
-      const examDate = new Date().toISOString().slice(0, 10);
+      const examDate = (examResult.passedAt ?? new Date().toISOString()).slice(
+        0,
+        10
+      );
       const canonicalMessage = buildCanonicalCertificateMessage({
         certificateId,
         type: "livre",

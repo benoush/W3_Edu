@@ -118,7 +118,7 @@ export function Navbar({
                   <Link href="/" className="block rounded-xl px-3 py-2" onClick={() => setMenu(false)}>
                     Mon parcours
                   </Link>
-                  <Link href="/examen" className="block rounded-xl px-3 py-2" onClick={() => setMenu(false)}>
+                  <Link href="/certificats" className="block rounded-xl px-3 py-2" onClick={() => setMenu(false)}>
                     Mes certificats
                   </Link>
                   <button

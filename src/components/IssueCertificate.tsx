@@ -116,7 +116,7 @@ export function IssueCertificate() {
     setConfirm(false);
     try {
       const certificateId = makeClientCertId();
-      const examDate = new Date().toISOString().slice(0, 10);
+      const examDate = (stored.passedAt ?? new Date().toISOString()).slice(0, 10);
       const message = buildCanonicalCertificateMessage({
         certificateId,
         type: "livre",
@@ -148,7 +148,15 @@ export function IssueCertificate() {
         }),
       });
       const prepData = await prepared.json();
-      if (!prepared.ok) throw new Error(prepData.error || "Préparation impossible.");
+      if (!prepared.ok) {
+        const apiError = prepData.error || "Préparation impossible.";
+        throw new Error(
+          prepared.status === 403 &&
+            apiError.includes("Réussite à l'examen requise")
+            ? "Votre autorisation d'examen est obsolète. Repassez l'examen du livre, puis réessayez."
+            : apiError
+        );
+      }
       if (!prepData.chain?.transaction || !prepData.chain.certificateAddress) {
         throw new Error("Le programme de certificat n'a pas préparé la transaction.");
       }
@@ -187,17 +195,34 @@ export function IssueCertificate() {
   };
 
   if (issued) {
-    const verifyUrl = `${window.location.origin}/verifier?id=${issued.id}`;
+    const verifyUrl = `/verifier?id=${issued.id}`;
+    const imageUrl = `/api/certificates/${encodeURIComponent(issued.id)}/image`;
     return (
-      <div className="max-w-[680px]">
+      <div className="max-w-[760px]">
         <h1>Certificat établi</h1>
         <p className="mt-4">Identifiant {issued.id}</p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button onClick={() => openPrintableCertificatePdf(issued, verifyUrl)}>
+        <a
+          href={imageUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 block overflow-hidden rounded-2xl border border-stone bg-white"
+        >
+          {/* SVG généré par notre route API, sans dépendance distante. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imageUrl} alt={`Aperçu du certificat ${issued.id}`} className="h-auto w-full" />
+        </a>
+        <p className="mt-2 text-sm text-ink/60">
+          Aperçu du certificat. Ouvrez-le pour l’agrandir, puis enregistrez le PDF.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Button onClick={() => openPrintableCertificatePdf(issued)}>
             Télécharger le PDF
           </Button>
-          <ButtonLink href={`/verifier?id=${issued.id}`} variant="secondary">
+          <ButtonLink href={verifyUrl} variant="secondary">
             Voir la vérification
+          </ButtonLink>
+          <ButtonLink href="/certificats" variant="secondary">
+            Mes certificats
           </ButtonLink>
         </div>
       </div>
@@ -269,6 +294,11 @@ export function IssueCertificate() {
           {error && (
             <p className="text-revoked" role="alert">
               {error}{" "}
+              {error.includes("Repassez l'examen") && (
+                <ButtonLink href="/examen" className="underline">
+                  Repasser l&apos;examen
+                </ButtonLink>
+              )}{" "}
               <button type="button" className="underline" onClick={() => setError(null)}>
                 Réessayer
               </button>

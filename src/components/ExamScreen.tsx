@@ -46,6 +46,7 @@ export function ExamScreen({
     passingScore: number;
     passed: boolean;
     passToken?: string;
+    passedAt?: string;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [grading, setGrading] = useState(false);
@@ -240,6 +241,7 @@ export function ExamScreen({
         totalQuestions: data.totalQuestions,
         passingScore: data.passingScore,
         passToken: data.passToken,
+        passedAt: data.passedAt,
         passed: data.passed,
       });
       setResult(data);

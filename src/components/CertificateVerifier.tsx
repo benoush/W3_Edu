@@ -27,6 +27,9 @@ interface VerificationPayload {
     revoked: boolean;
     revokedAt: string | null;
     revokedReason: string | null;
+    trainerSignatureVerified: boolean;
+    learnerSignatureVerified: boolean;
+    onChain: boolean;
     verifyUrl: string;
     qrSvg: string;
   };
@@ -192,7 +195,11 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
                   <CheckCircle2 className="h-5 w-5" aria-hidden />
                   <span>Certificat valide</span>
                 </div>
-                <Badge tone="valid">Authentifié</Badge>
+                <Badge tone="valid">
+                  {result?.verification.onChain
+                    ? "Authentifié sur Devnet"
+                    : "Authentifié"}
+                </Badge>
               </div>
             </div>
           )}
