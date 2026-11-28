@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-28T09:26:59.529Z",
+        "reason": "Charte du 28 novembre 2026 : Inter pour le texte, Manrope pour les titres, imposé par le commanditaire."
+      }
+    ]
+  }
+}

@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
 import "./globals.css";
 import { SolanaWalletProvider } from "@/components/SolanaWalletProvider";
 import { AppShell } from "@/components/AppShell";
@@ -16,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className="antialiased selection:bg-purple-500/30 selection:text-purple-100">
+      <body className="antialiased">
         <SolanaWalletProvider>
           <AppShell>{children}</AppShell>
         </SolanaWalletProvider>
