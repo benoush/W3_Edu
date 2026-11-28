@@ -3,6 +3,7 @@ import {
   type CertificateRecord,
 } from "./certificates-store";
 import { buildQrCodeSvgGroup } from "./qr-svg";
+import { CERTIFICATE_FONT_CSS } from "./certificate-fonts";
 
 function escapeXml(value: string): string {
   return value
@@ -91,6 +92,7 @@ export function renderCertificateSvg(
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <style>${CERTIFICATE_FONT_CSS}</style>
   <defs>
     <linearGradient id="paper" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" />
@@ -119,60 +121,60 @@ export function renderCertificateSvg(
 
   <rect x="64" y="68" width="360" height="34" rx="17" fill="${badgeColor}" fill-opacity="0.1" />
   <circle cx="84" cy="85" r="5" fill="${badgeColor}" />
-  <text x="98" y="90" fill="${badgeColor}" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="0.7">${escapeXml(badgeLabel)}</text>
+  <text x="98" y="90" fill="${badgeColor}" font-family="3WInter, sans-serif" font-size="13" font-weight="700" letter-spacing="0.7">${escapeXml(badgeLabel)}</text>
 
-  <text x="1136" y="90" text-anchor="end" fill="#101a14" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700">${id}</text>
+  <text x="1136" y="90" text-anchor="end" fill="#101a14" font-family="3WInter, monospace" font-size="15" font-weight="700">${id}</text>
 
-  <text x="64" y="145" fill="#526b48" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="2">${title}</text>
-  <text x="64" y="196" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="800">${learner}</text>
+  <text x="64" y="145" fill="#526b48" font-family="3WInter, sans-serif" font-size="13" font-weight="700" letter-spacing="2">${title}</text>
+  <text x="64" y="196" fill="#101a14" font-family="3WInter, sans-serif" font-size="38" font-weight="800">${learner}</text>
   <rect x="64" y="211" width="180" height="4" rx="2" fill="url(#accent)" />
 
-  <text x="64" y="251" fill="#7e976a" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">INTITULÉ</text>
-  <text x="64" y="281" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="23" font-weight="700">${course}</text>
+  <text x="64" y="251" fill="#7e976a" font-family="3WInter, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">INTITULÉ</text>
+  <text x="64" y="281" fill="#101a14" font-family="3WInter, sans-serif" font-size="23" font-weight="700">${course}</text>
 
-  <text x="64" y="327" fill="#7e976a" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">ORGANISME</text>
-  <text x="64" y="351" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">${org}</text>
+  <text x="64" y="327" fill="#7e976a" font-family="3WInter, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">ORGANISME</text>
+  <text x="64" y="351" fill="#101a14" font-family="3WInter, sans-serif" font-size="16" font-weight="600">${org}</text>
 
-  <text x="410" y="327" fill="#7e976a" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">DATE(S)</text>
-  <text x="410" y="351" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">${dateLabel}</text>
+  <text x="410" y="327" fill="#7e976a" font-family="3WInter, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">DATE(S)</text>
+  <text x="410" y="351" fill="#101a14" font-family="3WInter, sans-serif" font-size="16" font-weight="600">${dateLabel}</text>
 
   ${
     scoreBadge
       ? `<rect x="740" y="306" width="166" height="52" rx="13" fill="#8ca876" fill-opacity="0.16" />
-  <text x="823" y="327" text-anchor="middle" fill="#526b48" font-family="system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="1">SCORE EXAMEN</text>
-  <text x="823" y="349" text-anchor="middle" fill="#101a14" font-family="ui-monospace, monospace" font-size="18" font-weight="800">${escapeXml(scoreBadge)}</text>`
+  <text x="823" y="327" text-anchor="middle" fill="#526b48" font-family="3WInter, sans-serif" font-size="10" font-weight="700" letter-spacing="1">SCORE EXAMEN</text>
+  <text x="823" y="349" text-anchor="middle" fill="#101a14" font-family="3WInter, monospace" font-size="18" font-weight="800">${escapeXml(scoreBadge)}</text>`
       : ""
   }
 
   <rect x="966" y="124" width="170" height="204" rx="18" fill="#ffffff" stroke="#e7e7e0" />
   ${qrSvg}
-  <text x="1051" y="298" text-anchor="middle" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">SCANNER POUR VÉRIFIER</text>
-  <text x="1051" y="316" text-anchor="middle" fill="#526b48" font-family="system-ui, -apple-system, sans-serif" font-size="10">Certificat public · Solana</text>
+  <text x="1051" y="298" text-anchor="middle" fill="#101a14" font-family="3WInter, sans-serif" font-size="11" font-weight="700">SCANNER POUR VÉRIFIER</text>
+  <text x="1051" y="316" text-anchor="middle" fill="#526b48" font-family="3WInter, sans-serif" font-size="10">Certificat public · Solana</text>
 
   <rect x="64" y="380" width="520" height="126" rx="16" fill="#ffffff" stroke="#e7e7e0" />
   <rect x="64" y="380" width="5" height="126" rx="2.5" fill="#8ca876" />
-  <text x="88" y="408" fill="#526b48" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">SIGNATURE FORMATEUR</text>
-  <text x="88" y="436" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">${trainer}</text>
-  <text x="88" y="462" fill="#596258" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Wallet : ${trainerWalletShort}</text>
-  <text x="88" y="486" fill="#526b48" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Ed25519 : ${trainerSigShort}</text>
+  <text x="88" y="408" fill="#526b48" font-family="3WInter, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">SIGNATURE FORMATEUR</text>
+  <text x="88" y="436" fill="#101a14" font-family="3WInter, sans-serif" font-size="17" font-weight="700">${trainer}</text>
+  <text x="88" y="462" fill="#596258" font-family="3WInter, monospace" font-size="12">Wallet : ${trainerWalletShort}</text>
+  <text x="88" y="486" fill="#526b48" font-family="3WInter, monospace" font-size="11">Ed25519 : ${trainerSigShort}</text>
 
   <rect x="612" y="380" width="524" height="126" rx="16" fill="#ffffff" stroke="#e7e7e0" />
   <rect x="612" y="380" width="5" height="126" rx="2.5" fill="#f2b33d" />
-  <text x="636" y="408" fill="#7b5b13" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">SIGNATURE APPRENANT</text>
-  <text x="636" y="436" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">${learner}</text>
-  <text x="636" y="462" fill="#596258" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Wallet : ${learnerWalletShort}</text>
-  <text x="636" y="486" fill="#526b48" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Ed25519 : ${learnerSigShort}</text>
+  <text x="636" y="408" fill="#7b5b13" font-family="3WInter, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">SIGNATURE APPRENANT</text>
+  <text x="636" y="436" fill="#101a14" font-family="3WInter, sans-serif" font-size="17" font-weight="700">${learner}</text>
+  <text x="636" y="462" fill="#596258" font-family="3WInter, monospace" font-size="12">Wallet : ${learnerWalletShort}</text>
+  <text x="636" y="486" fill="#526b48" font-family="3WInter, monospace" font-size="11">Ed25519 : ${learnerSigShort}</text>
 
   <rect x="64" y="520" width="1072" height="68" rx="14" fill="#101a14" />
-  <text x="84" y="543" fill="#b9c9ae" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2">IDENTIFIANT DE TRANSACTION · SOLANA DEVNET</text>
-  <text x="84" y="566" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">${txSignature}</text>
-  <text x="64" y="600" fill="#596258" font-family="system-ui, -apple-system, sans-serif" font-size="10">Attestation éducative vérifiable sur Solana · Ceci n'est pas un diplôme d'État.</text>
+  <text x="84" y="543" fill="#b9c9ae" font-family="3WInter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2">IDENTIFIANT DE TRANSACTION · SOLANA DEVNET</text>
+  <text x="84" y="566" fill="#ffffff" font-family="3WInter, monospace" font-size="10.5" font-weight="600">${txSignature}</text>
+  <text x="64" y="600" fill="#596258" font-family="3WInter, sans-serif" font-size="10">Attestation éducative vérifiable sur Solana · Ceci n'est pas un diplôme d'État.</text>
 
   ${
     isRevoked
       ? `<g transform="translate(600, 315) rotate(-18)">
     <rect x="-240" y="-44" width="480" height="88" rx="14" fill="#4c0519" fill-opacity="0.88" stroke="#fb7185" stroke-width="3" />
-    <text x="0" y="14" text-anchor="middle" fill="#fda4af" font-family="system-ui, sans-serif" font-size="42" font-weight="900" letter-spacing="8">RÉVOQUÉ</text>
+    <text x="0" y="14" text-anchor="middle" fill="#fda4af" font-family="3WInter, sans-serif" font-size="42" font-weight="900" letter-spacing="8">RÉVOQUÉ</text>
   </g>`
       : ""
   }
