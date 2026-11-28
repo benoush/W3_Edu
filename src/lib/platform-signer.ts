@@ -14,6 +14,27 @@ let cachedPlatformKeypair: Keypair | null = null;
  * (utilisée pour la signature formateur de l'examen du livre 3W, UN BITCOIN
  * et comme adresse de trésorerie par défaut si NEXT_PUBLIC_TREASURY_WALLET n'est pas défini).
  */
+export async function readPlatformSignerPublicKey(): Promise<string | null> {
+  const envKey = process.env.PLATFORM_SIGNER_PRIVATE_KEY?.trim();
+  if (envKey?.startsWith("[")) {
+    const parsed = JSON.parse(envKey);
+    if (Array.isArray(parsed) && parsed.length === 64) {
+      return Keypair.fromSecretKey(Uint8Array.from(parsed)).publicKey.toBase58();
+    }
+  }
+  try {
+    const raw = await fs.readFile(PLATFORM_KEYPAIR_PATH, "utf-8");
+    const secret = JSON.parse(raw);
+    if (Array.isArray(secret) && secret.length === 64) {
+      return Keypair.fromSecretKey(Uint8Array.from(secret)).publicKey.toBase58();
+    }
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code !== "ENOENT") throw err;
+  }
+  return null;
+}
+
 export async function getPlatformSignerKeypair(): Promise<Keypair> {
   if (cachedPlatformKeypair) return cachedPlatformKeypair;
 

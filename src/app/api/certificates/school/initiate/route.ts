@@ -80,6 +80,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (trainerWalletAddress === learnerWalletAddress) {
+      return NextResponse.json(
+        { error: "Le formateur et l'apprenant doivent être deux wallets différents." },
+        { status: 400 }
+      );
+    }
+
     if (
       !isValidSolanaAddress(trainerWalletAddress) ||
       !isValidSolanaAddress(learnerWalletAddress)

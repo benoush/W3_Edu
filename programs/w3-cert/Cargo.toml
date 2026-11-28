@@ -1,0 +1,12 @@
+[package]
+name = "w3_cert"
+version = "0.1.0"
+edition = "2021"
+description = "Certificats 3W : paiement, score et révocation sur Solana"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "w3_cert"
+
+[dependencies]
+solana-program = "2.2.1"

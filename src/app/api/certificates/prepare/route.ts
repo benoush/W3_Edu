@@ -25,6 +25,11 @@ import {
   getPlatformSignerKeypair,
   signWithPlatformKey,
 } from "@/lib/platform-signer";
+import { certificatePda } from "@/lib/w3-cert";
+import {
+  buildBookIssueTransaction,
+  buildSchoolPayTransaction,
+} from "@/lib/w3-cert-admin";
 
 function resolveBaseUrl(req: NextRequest): string | undefined {
   if (process.env.NEXT_PUBLIC_APP_URL) {
@@ -182,12 +187,29 @@ export async function POST(req: NextRequest) {
         metadataUri: uploaded.metadataUri,
       });
 
+      const chainTransaction = await buildBookIssueTransaction({
+        learner: walletAddress,
+        lamports: quote.lamports,
+        score: pass.score,
+        total: pass.totalQuestions,
+        learnerName: finalRecord.learnerName,
+        courseName,
+        organizationName,
+        trainerName,
+        metadataUri: finalRecord.metadataUri || "",
+        certificateId: finalRecord.id,
+      });
+
       return NextResponse.json({
         certificate: toPublicCertificate(finalRecord),
         storage: finalRecord.storage,
         metadataUri: finalRecord.metadataUri,
         imageUri: finalRecord.imageUri,
         payment: quote,
+        chain: {
+          transaction: chainTransaction,
+          certificateAddress: certificatePda(finalRecord.id).toBase58(),
+        },
       });
     }
 
@@ -278,12 +300,22 @@ export async function POST(req: NextRequest) {
       metadataUri: uploaded.metadataUri,
     });
 
+    const chainTransaction = await buildSchoolPayTransaction({
+      payer: finalRecord.payerWalletAddress,
+      lamports: quote.lamports,
+      certificateId: finalRecord.id,
+    });
+
     return NextResponse.json({
       certificate: toPublicCertificate(finalRecord),
       storage: finalRecord.storage,
       metadataUri: finalRecord.metadataUri,
       imageUri: finalRecord.imageUri,
       payment: quote,
+      chain: {
+        transaction: chainTransaction,
+        certificateAddress: certificatePda(finalRecord.id).toBase58(),
+      },
     });
   } catch (err) {
     const message =

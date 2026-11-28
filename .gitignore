@@ -3,4 +3,10 @@ node_modules/
 .data/
 .env
 .env.local
+.vercel/
 *.log
+programs/w3-cert/target/
+programs/w3-cert/w3_cert-keypair.json
+programs/w3-cert/devnet-deployer.json
+.vercel
+.env*
