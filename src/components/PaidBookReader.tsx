@@ -593,9 +593,11 @@ function ProtectedReader({ status }: { status: BookStatus }) {
               }`}
             >
               <div
-                className={`flex w-full ${
-                  zoom > 1 ? "justify-start" : "justify-center"
-                }`}
+                className={
+                  zoom > 1
+                    ? "flex w-full justify-start"
+                    : "flex h-full w-full items-center justify-center"
+                }
               >
                 {/* La source PDF n'est jamais exposée : seule la page rendue est servie. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
