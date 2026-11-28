@@ -1,24 +1,69 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
-import sharp from "sharp";
+import * as resvg from "@resvg/resvg-wasm";
+import {
+  INTER_TTF_400,
+  INTER_TTF_600,
+  INTER_TTF_700,
+  INTER_TTF_800,
+  INTER_TTF_900,
+} from "./certificate-fonts-ttf.generated";
+
+const FONT_BUFFERS = [
+  INTER_TTF_400,
+  INTER_TTF_600,
+  INTER_TTF_700,
+  INTER_TTF_800,
+  INTER_TTF_900,
+].map((base64) => Buffer.from(base64, "base64"));
+
+let wasmInit: Promise<void> | null = null;
+
+function initResvg(): Promise<void> {
+  if (!wasmInit) {
+    // Chemin construit à l'exécution pour éviter que webpack n'essaie
+    // d'empaqueter le fichier .wasm comme un module WebAssembly.
+    const wasmPath = join(
+      process.cwd(),
+      "node_modules",
+      "@resvg",
+      "resvg-wasm",
+      "index_bg.wasm"
+    );
+    wasmInit = resvg.initWasm(readFileSync(wasmPath));
+  }
+  return wasmInit;
+}
 
 /**
- * Le PDF est construit depuis le SVG officiel rendu sur le site. On évite ainsi
- * toute divergence de mise en page entre l'aperçu web et le fichier PDF.
+ * Le PDF de repli est rendu depuis le même SVG que l'aperçu web. On utilise
+ * resvg avec les polices Inter embarquées : contrairement à librsvg/sharp, il
+ * applique les graisses demandées et ne remplace pas le texte par des zéros.
  */
 export async function buildCertificatePdfFromSvg(
   svg: string,
   certificateId: string
 ): Promise<Uint8Array> {
-  // librsvg (utilisé par sharp) ne sait pas interpréter les @font-face data
-  // URI et rend alors des zéros à la place du texte. On retire ce bloc pour
-  // laisser les polices système faire le rendu côté serveur. Le PDF principal
-  // reste généré dans le navigateur depuis le SVG avec ses polices embarquées.
-  const rasterizableSvg = svg.replace(/<style>[\s\S]*?<\/style>/, "");
+  await initResvg();
 
-  const png = await sharp(Buffer.from(rasterizableSvg))
-    .resize({ width: 2400 })
-    .png({ compressionLevel: 9 })
-    .toBuffer();
+  // Les @font-face du SVG sont utiles au navigateur, mais resvg préfère recevoir
+  // les polices via fontBuffers. On garde le même nom de famille pour les
+  // attributs font-weight du document.
+  const renderableSvg = svg
+    .replace(/<style>[\s\S]*?<\/style>/, "")
+    .replace(/3WInter/g, "Inter");
+
+  const rendered = new resvg.Resvg(renderableSvg, {
+    fitTo: { mode: "width", value: 2400 },
+    font: {
+      loadSystemFonts: false,
+      fontBuffers: FONT_BUFFERS,
+      defaultFontFamily: "Inter",
+    },
+  }).render();
+
+  const png = rendered.asPng();
 
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Certificat - ${certificateId}`);
@@ -28,7 +73,7 @@ export async function buildCertificatePdfFromSvg(
 
   const image = await pdf.embedPng(png);
   const pageWidth = 300;
-  const pageHeight = (pageWidth * image.height) / image.width;
+  const pageHeight = (pageWidth * rendered.height) / rendered.width;
   const page = pdf.addPage([pageWidth, pageHeight]);
   page.drawImage(image, {
     x: 0,
