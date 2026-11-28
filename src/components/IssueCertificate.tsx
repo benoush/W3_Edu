@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Loader2 } from "lucide-react";
-import { mintCertificateWithWeb3Js } from "@/lib/mint-certificate";
+import { sendCertificateTransaction } from "@/lib/w3-cert";
 import { readExamPass } from "@/lib/exam-pass";
 import { shortenAddress } from "@/lib/format";
 import {
@@ -122,24 +121,15 @@ export function IssueCertificate() {
       });
       const prepData = await prepared.json();
       if (!prepared.ok) throw new Error(prepData.error || "Préparation impossible.");
-      const minted = await mintCertificateWithWeb3Js({
+      if (!prepData.chain?.transaction || !prepData.chain.certificateAddress) {
+        throw new Error("Le programme de certificat n'a pas préparé la transaction.");
+      }
+      const txSignature = await sendCertificateTransaction({
         connection,
-        payerPublicKey: publicKey,
-        ownerPublicKey: publicKey,
+        feePayer: publicKey,
         sendTransaction,
-        certificateId: prepData.certificate.id,
-        certificateType: "livre",
-        learnerName: prepData.certificate.learnerName,
-        courseName: prepData.certificate.courseName,
-        organizationName: prepData.certificate.organizationName,
-        trainerName: prepData.certificate.trainerName,
-        score: prepData.certificate.score,
-        issuedAt: prepData.certificate.issuedAt,
-        metadataUri: prepData.metadataUri,
-        trainerSignature: prepData.certificate.trainerSignature,
-        learnerSignature: prepData.certificate.learnerSignature,
-        paymentLamports: prepData.payment.lamports,
-        treasuryPublicKey: new PublicKey(prepData.payment.treasuryAddress),
+        instructions: [],
+        preparedBase64: prepData.chain.transaction,
       });
       const confirmed = await fetch("/api/certificates/confirm", {
         method: "POST",
@@ -147,8 +137,8 @@ export function IssueCertificate() {
         body: JSON.stringify({
           certificateId: prepData.certificate.id,
           payerWalletAddress: publicKey.toBase58(),
-          assetAddress: minted.assetAddress,
-          txSignature: minted.signature,
+          assetAddress: prepData.chain.certificateAddress,
+          txSignature,
         }),
       });
       const confirmData = await confirmed.json();

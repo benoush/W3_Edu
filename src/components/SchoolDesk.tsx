@@ -4,7 +4,11 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Loader2 } from "lucide-react";
-import { mintCertificateWithWeb3Js } from "@/lib/mint-certificate";
+import {
+  buildCountersignIx,
+  buildOpenSchoolIx,
+  sendCertificateTransaction,
+} from "@/lib/w3-cert";
 import { shortenAddress } from "@/lib/format";
 import {
   buildCanonicalCertificateMessage,
@@ -106,6 +110,26 @@ export function SchoolDesk({ pendingId }: { pendingId?: string }) {
         dateLabel,
       });
       const signatureBytes = await signMessage(new TextEncoder().encode(message));
+      const payer =
+        payerRole === "ecole" ? address : learnerWallet.trim();
+      await sendCertificateTransaction({
+        connection,
+        feePayer: publicKey,
+        sendTransaction,
+        instructions: [
+          buildOpenSchoolIx({
+            trainer: publicKey,
+            learner: new PublicKey(learnerWallet.trim()),
+            payer: new PublicKey(payer),
+            learnerName: learnerName.trim(),
+            courseName: course.trim(),
+            organizationName: schoolName.trim(),
+            trainerName: trainerName.trim(),
+            metadataUri: `${window.location.origin}/api/certificates/${certificateId}`,
+            certificateId,
+          }),
+        ],
+      });
       const response = await fetch("/api/certificates/school/initiate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -143,6 +167,17 @@ export function SchoolDesk({ pendingId }: { pendingId?: string }) {
       const signatureBytes = await signMessage(
         new TextEncoder().encode(cert.signedMessage)
       );
+      await sendCertificateTransaction({
+        connection,
+        feePayer: publicKey,
+        sendTransaction,
+        instructions: [
+          buildCountersignIx({
+            learner: publicKey,
+            certificateId: cert.id,
+          }),
+        ],
+      });
       const response = await fetch("/api/certificates/school/countersign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -174,23 +209,18 @@ export function SchoolDesk({ pendingId }: { pendingId?: string }) {
       });
       const prepData = await prepared.json();
       if (!prepared.ok) throw new Error(prepData.error || "Préparation impossible.");
-      const minted = await mintCertificateWithWeb3Js({
+      if (!prepData.chain?.transaction || !prepData.chain.certificateAddress) {
+        throw new Error("Le programme de certificat n'a pas préparé la transaction.");
+      }
+      if (prepData.certificate.payerWalletAddress !== address) {
+        throw new Error("Ce wallet n'est pas le payeur annoncé.");
+      }
+      const txSignature = await sendCertificateTransaction({
         connection,
-        payerPublicKey: publicKey,
-        ownerPublicKey: new PublicKey(prepData.certificate.walletAddress),
+        feePayer: publicKey,
         sendTransaction,
-        certificateId: prepData.certificate.id,
-        certificateType: "ecole",
-        learnerName: prepData.certificate.learnerName,
-        courseName: prepData.certificate.courseName,
-        organizationName: prepData.certificate.organizationName,
-        trainerName: prepData.certificate.trainerName,
-        issuedAt: prepData.certificate.issuedAt,
-        metadataUri: prepData.metadataUri,
-        trainerSignature: prepData.certificate.trainerSignature,
-        learnerSignature: prepData.certificate.learnerSignature,
-        paymentLamports: prepData.payment.lamports,
-        treasuryPublicKey: new PublicKey(prepData.payment.treasuryAddress),
+        instructions: [],
+        preparedBase64: prepData.chain.transaction,
       });
       const confirmed = await fetch("/api/certificates/confirm", {
         method: "POST",
@@ -198,8 +228,8 @@ export function SchoolDesk({ pendingId }: { pendingId?: string }) {
         body: JSON.stringify({
           certificateId: prepData.certificate.id,
           payerWalletAddress: address,
-          assetAddress: minted.assetAddress,
-          txSignature: minted.signature,
+          assetAddress: prepData.chain.certificateAddress,
+          txSignature,
         }),
       });
       const confirmData = await confirmed.json();

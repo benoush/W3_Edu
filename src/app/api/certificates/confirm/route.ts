@@ -6,6 +6,11 @@ import {
   isValidSolanaAddress,
   toPublicCertificate,
 } from "@/lib/certificates-store";
+import {
+  CERT_STATUS_ISSUED,
+  certificatePda,
+  fetchCertificateAccount,
+} from "@/lib/w3-cert";
 
 const RPC_URL =
   process.env.NEXT_PUBLIC_SOLANA_RPC_URL || clusterApiUrl("devnet");
@@ -46,7 +51,7 @@ async function verifyTransactionOnDevnet(params: {
         return { ok: false, reason: "Le wallet payeur ne figure pas dans la transaction." };
       }
       if (!accountKeys.includes(expectedAsset)) {
-        return { ok: false, reason: "L'adresse NFT Metaplex Core ne figure pas dans la transaction." };
+        return { ok: false, reason: "Le compte certificat ne figure pas dans la transaction." };
       }
 
       // Vérifie le paiement effectif de 5 $ en SOL vers la trésorerie
@@ -137,6 +142,27 @@ export async function POST(req: NextRequest) {
     if (!check.ok) {
       return NextResponse.json(
         { error: check.reason || "Transaction invalide sur Solana Devnet." },
+        { status: 422 }
+      );
+    }
+
+    const expectedCertificate = certificatePda(certificateId).toBase58();
+    if (assetAddress !== expectedCertificate) {
+      return NextResponse.json(
+        { error: "L'adresse du certificat ne correspond pas au programme." },
+        { status: 422 }
+      );
+    }
+    const onChain = await fetchCertificateAccount(connection, certificateId);
+    if (!onChain || onChain.status !== CERT_STATUS_ISSUED) {
+      return NextResponse.json(
+        { error: "Le programme n'a pas marqué ce certificat comme émis." },
+        { status: 422 }
+      );
+    }
+    if (onChain.payer !== payerWalletAddress) {
+      return NextResponse.json(
+        { error: "Le wallet payeur ne correspond pas au compte certificat." },
         { status: 422 }
       );
     }

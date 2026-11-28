@@ -6,6 +6,14 @@ import {
 } from "@/lib/certificates-store";
 import { verifySolanaSignature } from "@/lib/signature-utils";
 import { buildStandaloneQrSvg } from "@/lib/qr-svg";
+import {
+  CERT_STATUS_ISSUED,
+  CERT_STATUS_REVOKED,
+  certificatePda,
+  devnetConnection,
+  fetchCertificateAccount,
+  type CertificateAccount,
+} from "@/lib/w3-cert";
 
 function resolveBaseUrl(req: NextRequest): string {
   if (process.env.NEXT_PUBLIC_APP_URL) {
@@ -35,7 +43,17 @@ export async function GET(req: NextRequest) {
   }
 
   const record = await getCertificateById(id);
-  if (!record || (record.status !== "minted" && record.status !== "revoked")) {
+  const onChain = await fetchCertificateAccount(devnetConnection(), id).catch(
+    () => null
+  );
+  const chainPublic =
+    onChain &&
+    (onChain.status === CERT_STATUS_ISSUED ||
+      onChain.status === CERT_STATUS_REVOKED);
+  if (
+    !chainPublic &&
+    (!record || (record.status !== "minted" && record.status !== "revoked"))
+  ) {
     return NextResponse.json(
       {
         error:
@@ -45,8 +63,31 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const publicCertificate = record
+    ? toPublicCertificate(record)
+    : certificateFromChain(id, onChain!);
+  if (onChain && chainPublic) {
+    publicCertificate.learnerName = onChain.learnerName;
+    publicCertificate.courseName = onChain.courseName;
+    publicCertificate.organizationName = onChain.organizationName;
+    publicCertificate.trainerName = onChain.trainerName;
+    publicCertificate.walletAddress = onChain.learner;
+    publicCertificate.trainerWalletAddress = onChain.trainer;
+    publicCertificate.payerWalletAddress = onChain.payer;
+    publicCertificate.payerRole =
+      onChain.payer === onChain.learner ? "apprenant" : "ecole";
+    publicCertificate.assetAddress = certificatePda(id).toBase58();
+    publicCertificate.status =
+      onChain.status === CERT_STATUS_REVOKED ? "revoked" : "minted";
+    if (onChain.kind === "livre") {
+      publicCertificate.score = onChain.score;
+      publicCertificate.totalQuestions = onChain.total;
+    }
+    if (!publicCertificate.issuedAt) publicCertificate.issuedAt = onChain.issuedAt;
+  }
+
   const trainerSignatureVerified = Boolean(
-    record.signedMessage &&
+    record?.signedMessage &&
       record.trainerSignature &&
       verifySolanaSignature({
         message: record.signedMessage,
@@ -56,7 +97,7 @@ export async function GET(req: NextRequest) {
   );
 
   const learnerSignatureVerified = Boolean(
-    record.signedMessage &&
+    record?.signedMessage &&
       record.learnerSignature &&
       verifySolanaSignature({
         message: record.signedMessage,
@@ -66,20 +107,51 @@ export async function GET(req: NextRequest) {
   );
 
   const baseUrl = resolveBaseUrl(req);
-  const verifyUrl = `${baseUrl}/verifier?id=${encodeURIComponent(record.id)}`;
+  const verifyUrl = `${baseUrl}/verifier?id=${encodeURIComponent(publicCertificate.id)}`;
   const qrSvg = buildStandaloneQrSvg(verifyUrl, 160);
+  const revoked = publicCertificate.status === "revoked";
 
   return NextResponse.json({
-    certificate: toPublicCertificate(record),
+    certificate: publicCertificate,
     verification: {
-      valid: record.status === "minted",
-      revoked: record.status === "revoked",
-      revokedAt: record.revokedAt ?? null,
-      revokedReason: record.revokedReason ?? null,
+      valid: !revoked,
+      revoked,
+      revokedAt: publicCertificate.revokedAt ?? null,
+      revokedReason: publicCertificate.revokedReason ?? null,
       trainerSignatureVerified,
       learnerSignatureVerified,
+      onChain: Boolean(chainPublic),
       verifyUrl,
       qrSvg,
     },
   });
+}
+
+function certificateFromChain(id: string, account: CertificateAccount) {
+  const livre = account.kind === "livre";
+  return {
+    id,
+    type: account.kind,
+    documentTitle: livre
+      ? "Certificat — Examen du livre 3W, UN BITCOIN"
+      : "Certificat de fin de formation",
+    learnerName: account.learnerName,
+    courseName: account.courseName,
+    organizationName: account.organizationName,
+    trainerName: account.trainerName,
+    dateLabel: account.issuedAt.slice(0, 10),
+    score: livre ? account.score : undefined,
+    totalQuestions: livre ? account.total : undefined,
+    walletAddress: account.learner,
+    trainerWalletAddress: account.trainer,
+    payerRole: account.payer === account.learner ? "apprenant" as const : "ecole" as const,
+    payerWalletAddress: account.payer,
+    paymentUsd: 5,
+    issuedAt: account.issuedAt,
+    revokedAt: account.status === CERT_STATUS_REVOKED ? account.issuedAt : undefined,
+    revokedReason: undefined as string | undefined,
+    status: account.status === CERT_STATUS_REVOKED ? "revoked" as const : "minted" as const,
+    assetAddress: certificatePda(id).toBase58(),
+    metadataUri: account.metadataUri || undefined,
+  };
 }

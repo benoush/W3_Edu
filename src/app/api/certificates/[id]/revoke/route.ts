@@ -8,6 +8,7 @@ import {
   buildRevocationMessage,
   verifySolanaSignature,
 } from "@/lib/signature-utils";
+import { revokeCertificateOnChain } from "@/lib/w3-cert-admin";
 
 export async function POST(
   req: NextRequest,
@@ -58,6 +59,7 @@ export async function POST(
       );
     }
 
+    await revokeCertificateOnChain(record.id);
     const updated = await revokeCertificateRecord({
       id: record.id,
       reason: reason || "Annulé par l'émetteur",

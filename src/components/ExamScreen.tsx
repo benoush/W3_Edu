@@ -110,6 +110,41 @@ export function ExamScreen({
   const picked = answers[question.id];
   const unanswered = questions.filter((item) => !answers[item.id]).length;
 
+  const submit = async () => {
+    if (!publicKey) return;
+    setGrading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/exam/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          walletAddress: publicKey.toBase58(),
+          answers,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Impossible de corriger.");
+      writeExamPass({
+        wallet: publicKey.toBase58(),
+        score: data.score,
+        totalQuestions: data.totalQuestions,
+        passingScore: data.passingScore,
+        passToken: data.passToken,
+        passed: data.passed,
+      });
+      setResult(data);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Impossible de charger cette page."
+      );
+    } finally {
+      setGrading(false);
+    }
+  };
+
   if (reviewing) {
     return (
       <section className="mx-auto max-w-[680px] pb-16">
@@ -160,41 +195,6 @@ export function ExamScreen({
       </section>
     );
   }
-
-  const submit = async () => {
-    if (!publicKey) return;
-    setGrading(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/exam/grade", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          walletAddress: publicKey.toBase58(),
-          answers,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Impossible de corriger.");
-      writeExamPass({
-        wallet: publicKey.toBase58(),
-        score: data.score,
-        totalQuestions: data.totalQuestions,
-        passingScore: data.passingScore,
-        passToken: data.passToken,
-        passed: data.passed,
-      });
-      setResult(data);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Impossible de charger cette page."
-      );
-    } finally {
-      setGrading(false);
-    }
-  };
 
   return (
     <section className="mx-auto max-w-[680px] pb-16">
