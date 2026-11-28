@@ -16,6 +16,7 @@ const PDF_OBJECT_KEY = "3w-un-bitcoin.pdf";
 const INFO_OBJECT_KEY = "info.json";
 const PDF_KV_KEY = "book:pdf";
 const INFO_KV_KEY = "book:info";
+const PAGE_CACHE_PREFIX = "book:page";
 
 export const BOOK_MAX_BYTES = 30 * 1024 * 1024;
 
@@ -232,6 +233,30 @@ export async function getBookAssetInfo(): Promise<BookAssetInfo | null> {
 
 export async function readBookPdf(): Promise<Buffer | null> {
   return readAsset(PDF_OBJECT_KEY, PDF_KV_KEY, PDF_PATH);
+}
+
+/** Cache des pages rendues sans filigrane : propre à une version du PDF. */
+export async function readBookPageCache(key: string): Promise<Buffer | null> {
+  const kv = kvSettings();
+  if (!kv) return null;
+  try {
+    return await readKv(kv, `${PAGE_CACHE_PREFIX}:${key}`);
+  } catch {
+    return null;
+  }
+}
+
+export async function writeBookPageCache(
+  key: string,
+  bytes: Buffer
+): Promise<void> {
+  const kv = kvSettings();
+  if (!kv) return;
+  try {
+    await writeKv(kv, `${PAGE_CACHE_PREFIX}:${key}`, bytes);
+  } catch {
+    // Le cache est une optimisation : une panne KV ne doit pas bloquer la lecture.
+  }
 }
 
 export async function saveBookPdf(file: {

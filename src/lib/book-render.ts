@@ -1,7 +1,13 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createCanvas, Image, loadImage } from "@napi-rs/canvas";
-import { getBookAssetInfo, readBookPdf } from "./book-store";
+import {
+  getBookAssetInfo,
+  readBookPageCache,
+  readBookPdf,
+  writeBookPageCache,
+  type BookAssetInfo,
+} from "./book-store";
 
 interface OutlineRaw {
   title?: string;
@@ -58,11 +64,22 @@ function standardFontDataUrl(): string {
 }
 
 let documentCache: { key: string; document: PdfDocumentLike } | null = null;
+let assetCache: { asset: BookAssetInfo; checkedAt: number } | null = null;
 const pageCache = new Map<string, Buffer>();
 const PAGE_CACHE_LIMIT = 40;
+const ASSET_CACHE_MS = 30_000;
+
+async function currentAsset(): Promise<BookAssetInfo | null> {
+  if (assetCache && Date.now() - assetCache.checkedAt < ASSET_CACHE_MS) {
+    return assetCache.asset;
+  }
+  const asset = await getBookAssetInfo();
+  assetCache = asset ? { asset, checkedAt: Date.now() } : null;
+  return asset;
+}
 
 async function openDocument(): Promise<PdfDocumentLike | null> {
-  const asset = await getBookAssetInfo();
+  const asset = await currentAsset();
   if (!asset) {
     documentCache = null;
     pageCache.clear();
@@ -165,7 +182,7 @@ export async function renderBookPage(
   if (!document || pageNumber < 1 || pageNumber > document.numPages) return null;
 
   const cacheKey = `${documentCache?.key ?? ""}:${pageNumber}`;
-  let base = pageCache.get(cacheKey);
+  let base = pageCache.get(cacheKey) ?? (await readBookPageCache(cacheKey));
   if (!base) {
     const page = await document.getPage(pageNumber);
     const viewport = page.getViewport({ scale: 1.7 });
@@ -179,10 +196,13 @@ export async function renderBookPage(
     await page.render({ canvasContext: context, viewport, canvas }).promise;
     base = canvas.toBuffer("image/png");
     pageCache.set(cacheKey, base);
+    await writeBookPageCache(cacheKey, base);
     if (pageCache.size > PAGE_CACHE_LIMIT) {
       const oldest = pageCache.keys().next().value;
       if (oldest != null) pageCache.delete(oldest);
     }
+  } else if (!pageCache.has(cacheKey)) {
+    pageCache.set(cacheKey, base);
   }
 
   const image = await loadImage(base);
