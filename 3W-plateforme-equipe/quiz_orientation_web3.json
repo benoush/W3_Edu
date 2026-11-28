@@ -1,0 +1,306 @@
+{
+  "meta": {
+    "nom": "Quiz d'orientation Web3 : Trouve ta voie",
+    "version": "1.6",
+    "certificat": "certificat-solana.md",
+    "connexion": "connexion.md",
+    "consultation": "consultation-entreprises.md",
+    "plan_formation_defi": "plan-formation-defi/plan.json",
+    "langue": "fr",
+    "catalogue_cours": "catalogue_cours.json",
+    "catalogue_verifie_le": "2026-11-27",
+    "duree_estimee_minutes": 4,
+    "tags": ["analyse", "creation", "relationnel", "organisation", "technique", "pedagogie", "securite"],
+    "secteurs": ["paiements", "commerce", "art_jeux", "education", "institutions", "investissement", "securite"]
+  },
+
+  "questions": [
+    {
+      "id": "q1", "role": "famille_metiers", "type": "choix_unique", "obligatoire": true,
+      "texte": "Quel est ton domaine de formation ou d'expérience principal ?",
+      "options": [
+        {"id": "droit", "label": "Droit"},
+        {"id": "lettres_langues", "label": "Lettres et langues"},
+        {"id": "informatique", "label": "Informatique"},
+        {"id": "com_marketing", "label": "Communication et marketing"},
+        {"id": "rh_management", "label": "RH et management"},
+        {"id": "commerce_logistique", "label": "Commerce international, logistique et supply chain"},
+        {"id": "finance_compta", "label": "Finance, comptabilité et gestion"},
+        {"id": "design_arts", "label": "Design, arts et création"},
+        {"id": "education_sciences_sociales", "label": "Éducation et sciences sociales"},
+        {"id": "sante_agri_ong_public", "label": "Santé, agriculture, ONG et secteur public"},
+        {"id": "vente_entrepreneuriat", "label": "Vente et entrepreneuriat"},
+        {"id": "autre", "label": "Autre ou autodidacte"}
+      ]
+    },
+    {
+      "id": "q2", "role": "situation", "type": "choix_unique", "obligatoire": true,
+      "texte": "Quelle est ta situation actuelle ?",
+      "options": [
+        {"id": "etudiant", "label": "Étudiant"},
+        {"id": "salarie", "label": "Salarié"},
+        {"id": "entrepreneur", "label": "Entrepreneur"},
+        {"id": "freelance", "label": "Freelance"},
+        {"id": "reconversion", "label": "En recherche d'emploi ou de reconversion"}
+      ]
+    },
+    {
+      "id": "q3", "role": "niveau_web3", "type": "choix_unique", "obligatoire": true,
+      "texte": "Quel est ton niveau en Web3 ?",
+      "options": [
+        {"id": "decouverte", "label": "Je découvre", "niveau": 0},
+        {"id": "wallet", "label": "J'ai un wallet et j'ai déjà fait quelques transactions", "niveau": 1},
+        {"id": "defi", "label": "J'utilise la DeFi ou je trade", "niveau": 2},
+        {"id": "pro", "label": "Je construis ou je travaille déjà dans le secteur", "niveau": 3}
+      ]
+    },
+    {
+      "id": "q4", "role": "gouts", "type": "choix_multiple", "max_choix": 3, "obligatoire": true,
+      "texte": "Qu'est-ce que tu aimes faire ? (3 choix maximum)",
+      "options": [
+        {"id": "analyser", "label": "Analyser et chercher", "tag": "analyse"},
+        {"id": "creer", "label": "Créer et concevoir", "tag": "creation"},
+        {"id": "convaincre", "label": "Convaincre et vendre", "tag": "relationnel"},
+        {"id": "organiser", "label": "Organiser et coordonner", "tag": "organisation"},
+        {"id": "construire", "label": "Construire techniquement", "tag": "technique"},
+        {"id": "enseigner", "label": "Enseigner et expliquer", "tag": "pedagogie"},
+        {"id": "proteger", "label": "Protéger et vérifier", "tag": "securite"}
+      ]
+    },
+    {
+      "id": "q5", "role": "style_travail", "type": "choix_unique", "obligatoire": true,
+      "texte": "Comment préfères-tu travailler ?",
+      "options": [
+        {"id": "seul", "label": "Seul et en profondeur", "tags": ["analyse", "technique", "creation"]},
+        {"id": "petite_equipe", "label": "En petite équipe", "tags": ["organisation", "creation"]},
+        {"id": "beaucoup_de_monde", "label": "En contact avec beaucoup de monde", "tags": ["relationnel", "pedagogie"]},
+        {"id": "terrain", "label": "Sur le terrain avec des entreprises ou des institutions", "tags": ["organisation", "relationnel"], "secteurs": ["commerce", "institutions"]}
+      ]
+    },
+    {
+      "id": "q6", "role": "objectif", "type": "choix_unique", "obligatoire": true,
+      "texte": "Quel est ton objectif principal ?",
+      "options": [
+        {"id": "emploi", "label": "Trouver un emploi", "cta": "parcours_premium_emploi"},
+        {"id": "revenu_complementaire", "label": "Générer un revenu complémentaire", "cta": "parcours_premium_freelance"},
+        {"id": "lancer_projet", "label": "Lancer mon projet", "cta": "consultation_projet"},
+        {"id": "entreprise", "label": "Aider mon entreprise à adopter la blockchain", "cta": "consultation_entreprise"},
+        {"id": "expert", "label": "Devenir expert reconnu", "cta": "parcours_premium_expert"}
+      ]
+    },
+    {
+      "id": "q7", "role": "temps_disponible", "type": "choix_unique", "obligatoire": true,
+      "texte": "Combien de temps peux-tu consacrer à ta formation par semaine ?",
+      "options": [
+        {"id": "moins_3h", "label": "Moins de 3 h", "heures_max": 3},
+        {"id": "3_7h", "label": "3 à 7 h", "heures_max": 7},
+        {"id": "8_15h", "label": "8 à 15 h", "heures_max": 15},
+        {"id": "plus_15h", "label": "Plus de 15 h", "heures_max": 40}
+      ]
+    },
+    {
+      "id": "q8", "role": "langues", "type": "choix_unique", "obligatoire": true,
+      "texte": "Quelles langues maîtrises-tu ?",
+      "aide": "Sert à filtrer les cours : la plupart des cours Coursera et Udemy sont en anglais.",
+      "options": [
+        {"id": "fr", "label": "Français uniquement", "filtre_cours": ["fr"]},
+        {"id": "fr_en_base", "label": "Français + anglais de base", "filtre_cours": ["fr", "en_sous_titres_fr"]},
+        {"id": "fr_en_courant", "label": "Français + anglais courant", "filtre_cours": ["fr", "en"]}
+      ]
+    },
+    {
+      "id": "q9", "role": "competences_libres", "type": "texte_libre", "obligatoire": false,
+      "min_caracteres": 0, "max_caracteres": 500,
+      "texte": "Écris tes compétences acquises et ce dans quoi tu es vraiment bon(ne).",
+      "exemples": ["rédiger des contrats", "gérer des stocks", "animer une communauté", "maîtriser Excel", "parler en public"],
+      "traitement": {
+        "principal": "Envoyer le texte à l'API Claude avec un prompt demandant de renvoyer en JSON 3 à 5 compétences clés, des tags parmi meta.tags et une phrase de profil personnalisée.",
+        "secours": "Correspondance par mots-clés (voir mots_cles_competences) puis bonus de +1 par tag détecté."
+      }
+    },
+    {
+      "id": "q10", "role": "secteur", "type": "choix_unique", "obligatoire": true,
+      "texte": "Quel secteur t'attire le plus ?",
+      "options": [
+        {"id": "paiements", "label": "Paiements et transferts d'argent", "secteur": "paiements"},
+        {"id": "commerce", "label": "Commerce et logistique", "secteur": "commerce"},
+        {"id": "art_jeux", "label": "Art, jeux et divertissement", "secteur": "art_jeux"},
+        {"id": "education", "label": "Éducation", "secteur": "education"},
+        {"id": "institutions", "label": "Institutions et ONG", "secteur": "institutions"},
+        {"id": "investissement", "label": "Investissement et DeFi", "secteur": "investissement"},
+        {"id": "securite", "label": "Sécurité et conformité", "secteur": "securite"}
+      ]
+    }
+  ],
+
+  "scoring": {
+    "poids": {
+      "famille_q1": 3,
+      "tag_q4": 2,
+      "tag_q5": 1,
+      "secteur_q10": 2,
+      "tag_q9": 1,
+      "acces_compatible": 1,
+      "penalite_acces_difficile_peu_de_temps": -1
+    },
+    "regles": [
+      "Pour chaque métier, score = 3 si le métier est dans la famille choisie en Q1.",
+      "+2 par tag du métier présent dans les choix de Q4.",
+      "+1 par tag du métier présent dans les tags de Q5.",
+      "+2 si un secteur du métier correspond à Q10 (+1 si Q5 = terrain et le secteur est commerce ou institutions).",
+      "+1 par tag du métier détecté dans Q9 (maximum +2).",
+      "+1 si acces du métier <= niveau Q3 + 1.",
+      "-1 si acces du métier = 3 et heures_max de Q7 <= 3.",
+      "Résultat : 3 meilleurs métiers (départage : famille Q1 d'abord, puis acces le plus bas).",
+      "Métier surprise : le meilleur métier hors famille Q1 dont le score est >= 70 % du score du premier."
+    ],
+    "niveau_acces": {"1": "Accessible sans bagage technique", "2": "Demande une formation ciblée", "3": "Exigeant, parcours long"}
+  },
+
+  "mots_cles_competences": {
+    "analyse": ["analyse", "analyser", "recherche", "données", "excel", "statistiques", "audit", "veille"],
+    "creation": ["design", "créer", "rédaction", "écrire", "vidéo", "photo", "montage", "graphisme", "contenu"],
+    "relationnel": ["vente", "négociation", "client", "réseau", "communauté", "relation", "prospection"],
+    "organisation": ["gestion", "planning", "projet", "coordination", "logistique", "stock", "organiser"],
+    "technique": ["code", "programmation", "python", "javascript", "web", "développement", "solidity", "informatique"],
+    "pedagogie": ["enseigner", "former", "formation", "expliquer", "animer", "parler en public", "pédagogie"],
+    "securite": ["conformité", "juridique", "droit", "vérification", "sécurité", "contrôle", "kyc", "fraude"]
+  },
+
+  "metiers": [
+    {"id": "resp_conformite", "nom": "Responsable conformité Web3", "resume": "Met en place les règles réglementaires et les procédures de conformité d'un projet ou d'une plateforme.", "tags": ["securite", "analyse", "organisation"], "secteurs": ["securite", "institutions"], "acces": 2},
+    {"id": "expert_kyc_aml", "nom": "Expert KYC / AML", "resume": "Vérifie l'identité des clients et surveille les transactions suspectes pour lutter contre le blanchiment.", "tags": ["securite", "analyse"], "secteurs": ["securite", "paiements"], "acces": 1},
+    {"id": "juriste_smart_contracts", "nom": "Juriste en contrats numériques et smart contracts", "resume": "Rédige et analyse les contrats automatisés et leur valeur juridique.", "tags": ["analyse", "securite"], "secteurs": ["securite", "institutions"], "acces": 2},
+    {"id": "conseiller_reglementaire", "nom": "Conseiller réglementaire", "resume": "Suit les cadres légaux (comme MiCA) et conseille les projets ou les autorités sur leur application.", "tags": ["analyse", "relationnel"], "secteurs": ["institutions", "securite"], "acces": 2},
+    {"id": "juriste_dao", "nom": "Juriste DAO et gouvernance", "resume": "Structure juridiquement les organisations décentralisées et leurs règles de vote et de décision.", "tags": ["analyse", "organisation"], "secteurs": ["institutions", "investissement"], "acces": 3},
+    {"id": "fiscaliste_crypto", "nom": "Fiscaliste crypto", "resume": "Aide particuliers et entreprises à déclarer et optimiser la fiscalité de leurs actifs numériques.", "tags": ["analyse"], "secteurs": ["investissement", "institutions"], "acces": 2},
+    {"id": "juriste_pi_nft", "nom": "Juriste propriété intellectuelle NFT", "resume": "Protège les droits des créateurs et encadre les licences liées aux NFT et contenus numériques.", "tags": ["analyse", "creation"], "secteurs": ["art_jeux"], "acces": 2},
+    {"id": "enqueteur_onchain", "nom": "Enquêteur fraude on-chain", "resume": "Suit les fonds sur la blockchain pour retrouver l'origine d'arnaques et de piratages.", "tags": ["analyse", "securite"], "secteurs": ["securite"], "acces": 3},
+    {"id": "arbitre_decentralise", "nom": "Arbitre en justice décentralisée", "resume": "Tranche des litiges via des protocoles d'arbitrage décentralisés.", "tags": ["analyse", "relationnel"], "secteurs": ["institutions"], "acces": 2},
+
+    {"id": "redacteur_doc", "nom": "Rédacteur de documentation technique", "resume": "Rend les protocoles et outils compréhensibles par des guides et de la documentation claire.", "tags": ["creation", "pedagogie", "analyse"], "secteurs": ["education"], "acces": 2},
+    {"id": "traducteur_web3", "nom": "Traducteur et localisateur Web3", "resume": "Adapte contenus et interfaces de projets Web3 aux publics francophones.", "tags": ["creation"], "secteurs": ["education"], "acces": 1},
+    {"id": "createur_contenu", "nom": "Créateur de contenu éducatif", "resume": "Produit posts, vidéos et lives pour expliquer le Web3 à un public précis.", "tags": ["creation", "pedagogie"], "secteurs": ["education"], "acces": 1},
+    {"id": "community_manager", "nom": "Community manager", "resume": "Anime et fait grandir la communauté d'un projet sur les réseaux et les plateformes de discussion.", "tags": ["relationnel", "organisation", "creation"], "secteurs": ["art_jeux", "education"], "acces": 1},
+    {"id": "copywriter", "nom": "Copywriter Web3", "resume": "Écrit les textes qui présentent et font adopter un projet : sites, annonces, campagnes.", "tags": ["creation", "relationnel"], "secteurs": ["investissement"], "acces": 1},
+    {"id": "support_moderation", "nom": "Support et modération communauté", "resume": "Répond aux questions des utilisateurs et protège la communauté des arnaques et des abus.", "tags": ["relationnel", "securite"], "secteurs": ["paiements", "art_jeux"], "acces": 1},
+    {"id": "auteur_editeur", "nom": "Auteur ou éditeur Web3", "resume": "Écrit ou édite des livres, guides et newsletters sur la blockchain.", "tags": ["creation", "pedagogie"], "secteurs": ["education"], "acces": 1},
+    {"id": "analyste_narratifs", "nom": "Analyste de narratifs et tendances", "resume": "Repère les thèmes qui montent dans l'écosystème et les transforme en analyses utiles.", "tags": ["analyse", "creation"], "secteurs": ["investissement"], "acces": 2},
+    {"id": "charge_comm_ir", "nom": "Chargé de communication et relations investisseurs", "resume": "Porte la parole d'un projet auprès de la presse, des partenaires et des investisseurs.", "tags": ["relationnel", "creation"], "secteurs": ["investissement", "institutions"], "acces": 2},
+
+    {"id": "dev_smart_contracts", "nom": "Développeur smart contracts", "resume": "Écrit les programmes qui s'exécutent sur la blockchain (Solidity, Rust).", "tags": ["technique"], "secteurs": ["paiements", "investissement"], "acces": 3},
+    {"id": "dev_frontend_dapp", "nom": "Développeur front-end dApp", "resume": "Construit les interfaces web qui connectent les utilisateurs aux applications décentralisées.", "tags": ["technique", "creation"], "secteurs": ["art_jeux", "paiements"], "acces": 2},
+    {"id": "auditeur_securite", "nom": "Auditeur de sécurité smart contracts", "resume": "Cherche les failles dans le code avant qu'elles ne soient exploitées.", "tags": ["technique", "securite", "analyse"], "secteurs": ["securite"], "acces": 3},
+    {"id": "ingenieur_backend", "nom": "Ingénieur backend et indexation", "resume": "Construit les serveurs et les bases de données qui lisent et organisent les données de la blockchain.", "tags": ["technique"], "secteurs": ["paiements"], "acces": 3},
+    {"id": "devops_noeuds", "nom": "Ingénieur DevOps et nœuds", "resume": "Déploie et maintient les nœuds et l'infrastructure qui font tourner les réseaux.", "tags": ["technique", "securite"], "secteurs": ["securite"], "acces": 3},
+    {"id": "devrel", "nom": "Developer relations (DevRel)", "resume": "Aide les développeurs à adopter un protocole par des tutoriels, des démos et du support.", "tags": ["technique", "pedagogie", "relationnel"], "secteurs": ["education"], "acces": 2},
+    {"id": "analyste_onchain", "nom": "Analyste de données on-chain", "resume": "Exploite les données publiques de la blockchain pour produire tableaux de bord et analyses.", "tags": ["analyse", "technique"], "secteurs": ["investissement", "securite"], "acces": 2},
+    {"id": "bug_hunter", "nom": "Chasseur de bugs (bug bounty)", "resume": "Trouve des failles dans des projets existants et touche des récompenses.", "tags": ["technique", "securite"], "secteurs": ["securite"], "acces": 3},
+    {"id": "product_manager", "nom": "Product manager technique", "resume": "Définit ce qu'un produit Web3 doit faire et coordonne les équipes pour le livrer.", "tags": ["organisation", "technique", "analyse"], "secteurs": ["paiements"], "acces": 2},
+
+    {"id": "growth_manager", "nom": "Growth manager", "resume": "Fait croître le nombre d'utilisateurs par l'analyse des données et des expérimentations.", "tags": ["analyse", "relationnel", "creation"], "secteurs": ["investissement"], "acces": 2},
+    {"id": "marketing_manager", "nom": "Marketing manager Web3", "resume": "Pilote les campagnes et la stratégie de marque d'un projet.", "tags": ["creation", "relationnel", "organisation"], "secteurs": ["art_jeux"], "acces": 2},
+    {"id": "resp_ambassadeurs", "nom": "Responsable du programme d'ambassadeurs", "resume": "Recrute, anime et récompense les ambassadeurs qui font connaître un projet.", "tags": ["relationnel", "organisation"], "secteurs": ["education"], "acces": 1},
+    {"id": "kol_manager", "nom": "Responsable influence (KOL manager)", "resume": "Identifie et coordonne les créateurs influents qui relaient un projet.", "tags": ["relationnel", "organisation"], "secteurs": ["investissement"], "acces": 2},
+    {"id": "brand_strategist", "nom": "Brand strategist", "resume": "Définit l'identité, le ton et le positionnement d'un projet.", "tags": ["creation", "analyse"], "secteurs": ["art_jeux"], "acces": 2},
+    {"id": "content_strategist", "nom": "Content strategist", "resume": "Planifie les contenus à produire, leurs canaux et leurs objectifs.", "tags": ["creation", "analyse", "organisation"], "secteurs": ["education"], "acces": 2},
+    {"id": "event_manager", "nom": "Event manager", "resume": "Organise meetups, conférences et hackathons.", "tags": ["organisation", "relationnel"], "secteurs": ["education", "institutions"], "acces": 1},
+    {"id": "resp_partenariats", "nom": "Responsable partenariats", "resume": "Noue et gère les accords entre un projet et d'autres acteurs.", "tags": ["relationnel", "organisation"], "secteurs": ["institutions", "commerce"], "acces": 2},
+
+    {"id": "recruteur_web3", "nom": "Recruteur ou sourceur de talents Web3", "resume": "Trouve et recrute les profils recherchés par les projets Web3.", "tags": ["relationnel", "analyse"], "secteurs": ["institutions"], "acces": 1},
+    {"id": "coordinateur_dao", "nom": "Coordinateur de contributeurs DAO", "resume": "Organise les contributeurs, les tâches et les récompenses d'une organisation décentralisée.", "tags": ["organisation", "relationnel"], "secteurs": ["investissement"], "acces": 2},
+    {"id": "resp_onboarding", "nom": "Responsable onboarding et formation interne", "resume": "Accueille et forme les nouveaux membres d'une équipe ou d'une communauté.", "tags": ["pedagogie", "organisation"], "secteurs": ["education"], "acces": 1},
+    {"id": "paie_stablecoins", "nom": "Gestionnaire de paie en stablecoins", "resume": "Met en place et suit le paiement des salaires et prestataires en monnaies stables.", "tags": ["organisation", "analyse"], "secteurs": ["paiements"], "acces": 2},
+    {"id": "chef_projet", "nom": "Chef de projet blockchain", "resume": "Planifie et suit la réalisation de projets utilisant la blockchain.", "tags": ["organisation"], "secteurs": ["paiements", "institutions"], "acces": 2},
+    {"id": "resp_operations", "nom": "Responsable des opérations", "resume": "Fait tourner au quotidien les processus d'un projet ou d'une entreprise.", "tags": ["organisation", "analyse"], "secteurs": ["commerce"], "acces": 2},
+    {"id": "resp_culture_communaute", "nom": "Responsable de la culture communautaire", "resume": "Construit les valeurs, les règles et l'ambiance d'une communauté.", "tags": ["relationnel", "organisation"], "secteurs": ["art_jeux"], "acces": 1},
+
+    {"id": "consultant_tracabilite", "nom": "Consultant en traçabilité blockchain", "resume": "Aide les entreprises à suivre l'origine et le parcours de leurs produits sur une blockchain.", "tags": ["analyse", "organisation"], "secteurs": ["commerce"], "acces": 2},
+    {"id": "paiements_transfrontaliers", "nom": "Spécialiste des paiements transfrontaliers en stablecoins", "resume": "Organise des paiements internationaux plus rapides et moins chers pour les entreprises.", "tags": ["analyse", "organisation"], "secteurs": ["paiements", "commerce"], "acces": 2},
+    {"id": "analyste_trade_finance", "nom": "Analyste de financement du commerce (trade finance)", "resume": "Étudie comment financer et sécuriser les échanges commerciaux avec des outils on-chain.", "tags": ["analyse"], "secteurs": ["commerce", "paiements"], "acces": 2},
+    {"id": "resp_supply_chain", "nom": "Responsable supply chain", "resume": "Pilote la chaîne d'approvisionnement avec des données partagées et vérifiables.", "tags": ["organisation", "analyse"], "secteurs": ["commerce"], "acces": 2},
+    {"id": "gestionnaire_stocks", "nom": "Gestionnaire d'inventaire et de suivi des stocks", "resume": "Suit les stocks et les mouvements de marchandises avec des registres partagés.", "tags": ["organisation"], "secteurs": ["commerce"], "acces": 1},
+    {"id": "specialiste_douane", "nom": "Spécialiste douane et conformité commerciale", "resume": "Gère les documents et règles douanières, avec des preuves numériques vérifiables.", "tags": ["securite", "organisation"], "secteurs": ["commerce", "institutions"], "acces": 2},
+    {"id": "consultant_integration_paiements", "nom": "Consultant en intégration de paiements pour import-export", "resume": "Accompagne les entreprises d'import-export dans l'adoption de paiements en crypto et stablecoins.", "tags": ["relationnel", "organisation"], "secteurs": ["paiements", "commerce"], "acces": 2},
+    {"id": "resp_achats", "nom": "Responsable achats et fournisseurs", "resume": "Sélectionne et gère les fournisseurs avec des paiements et contrats plus transparents.", "tags": ["relationnel", "organisation"], "secteurs": ["commerce"], "acces": 1},
+
+    {"id": "analyste_defi", "nom": "Analyste DeFi", "resume": "Évalue les protocoles de finance décentralisée, leurs rendements et leurs risques.", "tags": ["analyse"], "secteurs": ["investissement"], "acces": 2},
+    {"id": "comptable_crypto", "nom": "Comptable ou auditeur crypto", "resume": "Tient la comptabilité et vérifie les comptes d'entités détenant des actifs numériques.", "tags": ["analyse", "organisation"], "secteurs": ["investissement"], "acces": 2},
+    {"id": "tresorier_dao", "nom": "Trésorier de DAO ou d'entreprise", "resume": "Gère la trésorerie en stablecoins et autres actifs numériques.", "tags": ["analyse", "organisation"], "secteurs": ["investissement", "paiements"], "acces": 3},
+    {"id": "gestionnaire_risques", "nom": "Gestionnaire de risques", "resume": "Identifie et mesure les risques financiers et techniques d'un protocole ou d'un portefeuille.", "tags": ["analyse", "securite"], "secteurs": ["investissement"], "acces": 3},
+    {"id": "research_analyst", "nom": "Analyste de recherche (research analyst)", "resume": "Produit des rapports approfondis sur des projets, des secteurs et des tendances.", "tags": ["analyse", "pedagogie"], "secteurs": ["investissement"], "acces": 2},
+    {"id": "gestionnaire_liquidite", "nom": "Gestionnaire de liquidité", "resume": "Fournit et gère la liquidité des marchés d'un protocole ou d'un jeton.", "tags": ["analyse", "technique"], "secteurs": ["investissement"], "acces": 3},
+    {"id": "conseiller_financier_entreprises", "nom": "Conseiller financier pour entreprises", "resume": "Conseille les entreprises sur l'usage des stablecoins et des outils de finance décentralisée.", "tags": ["relationnel", "analyse"], "secteurs": ["paiements", "commerce"], "acces": 2},
+
+    {"id": "ui_ux_dapps", "nom": "Designer UI/UX de dApps", "resume": "Conçoit des interfaces simples pour des applications décentralisées.", "tags": ["creation", "technique"], "secteurs": ["art_jeux", "paiements"], "acces": 1},
+    {"id": "artiste_nft", "nom": "Artiste digital ou NFT", "resume": "Crée et vend des œuvres numériques sur la blockchain.", "tags": ["creation"], "secteurs": ["art_jeux"], "acces": 1},
+    {"id": "designer_identite", "nom": "Designer d'identité de marque", "resume": "Crée logos, chartes et identités visuelles de projets Web3.", "tags": ["creation"], "secteurs": ["art_jeux"], "acces": 1},
+    {"id": "motion_designer", "nom": "Motion designer", "resume": "Réalise des animations et vidéos pour présenter produits et campagnes.", "tags": ["creation", "technique"], "secteurs": ["art_jeux"], "acces": 2},
+    {"id": "videaste", "nom": "Vidéaste et créateur de contenu vidéo", "resume": "Filme et monte des vidéos et lives éducatifs ou promotionnels.", "tags": ["creation", "pedagogie"], "secteurs": ["education", "art_jeux"], "acces": 1},
+    {"id": "game_designer", "nom": "Game designer", "resume": "Conçoit les règles et l'expérience de jeux basés sur la blockchain.", "tags": ["creation", "technique"], "secteurs": ["art_jeux"], "acces": 2},
+    {"id": "curateur_art", "nom": "Curateur d'art digital", "resume": "Sélectionne et met en valeur des artistes et collections numériques.", "tags": ["creation", "analyse", "relationnel"], "secteurs": ["art_jeux"], "acces": 1},
+    {"id": "directeur_artistique", "nom": "Directeur artistique", "resume": "Dirige la ligne visuelle d'un projet et coordonne les créatifs.", "tags": ["creation", "organisation"], "secteurs": ["art_jeux"], "acces": 2},
+
+    {"id": "formateur_web3", "nom": "Formateur Web3", "resume": "Anime des formations et ateliers pour apprendre à utiliser et comprendre le Web3.", "tags": ["pedagogie", "relationnel"], "secteurs": ["education"], "acces": 1},
+    {"id": "concepteur_pedagogique", "nom": "Concepteur pédagogique", "resume": "Construit des parcours et supports de formation.", "tags": ["pedagogie", "creation", "organisation"], "secteurs": ["education"], "acces": 1},
+    {"id": "mentor", "nom": "Mentor", "resume": "Accompagne des débutants dans leur apprentissage et leur orientation.", "tags": ["pedagogie", "relationnel"], "secteurs": ["education"], "acces": 1},
+    {"id": "animateur_bootcamp", "nom": "Animateur de bootcamp", "resume": "Encadre des promotions d'apprenants lors de formations intensives.", "tags": ["pedagogie", "organisation"], "secteurs": ["education"], "acces": 1},
+    {"id": "resp_programme_educatif", "nom": "Responsable de programme éducatif", "resume": "Pilote les programmes de formation d'un projet ou d'une organisation.", "tags": ["organisation", "pedagogie"], "secteurs": ["education"], "acces": 2},
+    {"id": "chercheur", "nom": "Chercheur", "resume": "Étudie les impacts économiques et sociaux de la blockchain.", "tags": ["analyse"], "secteurs": ["education", "institutions"], "acces": 2},
+    {"id": "specialiste_litteratie_financiere", "nom": "Spécialiste de la littératie financière", "resume": "Apprend au grand public à gérer son argent et à utiliser la finance numérique.", "tags": ["pedagogie", "analyse"], "secteurs": ["education"], "acces": 1},
+    {"id": "charge_inclusion_financiere", "nom": "Chargé d'inclusion financière", "resume": "Développe l'accès aux services financiers pour les populations exclues du système bancaire.", "tags": ["relationnel", "organisation"], "secteurs": ["institutions", "paiements"], "acces": 2},
+
+    {"id": "chef_projet_impact", "nom": "Chef de projet blockchain à impact social", "resume": "Dirige des projets qui utilisent la blockchain pour des causes sociales.", "tags": ["organisation", "relationnel"], "secteurs": ["institutions"], "acces": 2},
+    {"id": "identite_numerique", "nom": "Spécialiste d'identité numérique", "resume": "Conçoit des systèmes d'identité vérifiable et protégée des données personnelles.", "tags": ["technique", "securite"], "secteurs": ["institutions"], "acces": 3},
+    {"id": "tracabilite_agricole", "nom": "Consultant en traçabilité agricole", "resume": "Suit les produits agricoles de la production à la vente avec des registres partagés.", "tags": ["organisation", "analyse"], "secteurs": ["commerce", "institutions"], "acces": 2},
+    {"id": "fundraising_transparent", "nom": "Responsable de dons transparents pour ONG", "resume": "Collecte et suit les dons en crypto avec une transparence vérifiable.", "tags": ["relationnel", "organisation"], "secteurs": ["institutions"], "acces": 1},
+    {"id": "consultant_egouvernance", "nom": "Consultant en e-gouvernance et registres fonciers", "resume": "Aide les administrations à sécuriser registres et documents officiels.", "tags": ["analyse", "organisation"], "secteurs": ["institutions"], "acces": 2},
+    {"id": "analyste_donnees_sante", "nom": "Analyste de données de santé sécurisées", "resume": "Exploite des données de santé en respectant leur confidentialité et leur sécurité.", "tags": ["analyse", "securite"], "secteurs": ["institutions"], "acces": 3},
+    {"id": "partenariats_institutionnels", "nom": "Chargé de partenariats institutionnels", "resume": "Construit les relations avec ministères, banques et organisations internationales.", "tags": ["relationnel"], "secteurs": ["institutions"], "acces": 2},
+    {"id": "microfinance", "nom": "Chargé de microfinance et d'inclusion", "resume": "Accompagne les petits entrepreneurs vers de nouveaux moyens de financement et de paiement.", "tags": ["relationnel", "analyse"], "secteurs": ["paiements", "institutions"], "acces": 1},
+
+    {"id": "business_developer", "nom": "Business developer", "resume": "Trouve de nouveaux clients et partenaires pour faire croître un projet.", "tags": ["relationnel", "analyse"], "secteurs": ["investissement"], "acces": 1},
+    {"id": "account_manager", "nom": "Account manager Web3", "resume": "Suit et fidélise les clients d'une plateforme ou d'un service.", "tags": ["relationnel"], "secteurs": ["paiements"], "acces": 1},
+    {"id": "consultant_paiements_commercants", "nom": "Consultant en paiements crypto pour commerçants", "resume": "Aide les commerçants à accepter des paiements en crypto et stablecoins.", "tags": ["relationnel", "pedagogie"], "secteurs": ["paiements", "commerce"], "acces": 1},
+    {"id": "fondateur_projet", "nom": "Fondateur de projet Web3", "resume": "Lance et dirige son propre produit ou service.", "tags": ["organisation", "creation", "relationnel"], "secteurs": ["investissement", "paiements"], "acces": 3},
+    {"id": "operateur_p2p_otc", "nom": "Opérateur P2P / OTC", "resume": "Achète et vend des actifs numériques de gré à gré pour des clients.", "tags": ["relationnel", "analyse"], "secteurs": ["paiements"], "acces": 2},
+    {"id": "consultant_adoption_pme", "nom": "Consultant en adoption blockchain pour PME", "resume": "Accompagne les petites entreprises de la compréhension à la mise en œuvre.", "tags": ["relationnel", "pedagogie", "organisation"], "secteurs": ["paiements", "commerce"], "acces": 2},
+
+    {"id": "testeur_produit", "nom": "Testeur de produits Web3", "resume": "Teste de nouvelles applications et signale bugs et améliorations.", "tags": ["analyse", "securite"], "secteurs": ["art_jeux"], "acces": 1},
+    {"id": "ambassadeur_projet", "nom": "Ambassadeur de projet", "resume": "Représente un projet et le fait connaître dans sa communauté locale.", "tags": ["relationnel", "creation"], "secteurs": ["education"], "acces": 1},
+    {"id": "analyste_junior", "nom": "Analyste junior", "resume": "Suit les projets et le marché et prépare des synthèses pour une équipe.", "tags": ["analyse"], "secteurs": ["investissement"], "acces": 1}
+  ],
+
+  "familles": [
+    {"id": "droit", "nom": "Droit", "metiers": ["resp_conformite", "expert_kyc_aml", "juriste_smart_contracts", "conseiller_reglementaire", "juriste_dao", "fiscaliste_crypto", "juriste_pi_nft", "enqueteur_onchain", "arbitre_decentralise"]},
+    {"id": "lettres_langues", "nom": "Lettres et langues", "metiers": ["redacteur_doc", "traducteur_web3", "createur_contenu", "community_manager", "copywriter", "support_moderation", "auteur_editeur", "analyste_narratifs", "charge_comm_ir"]},
+    {"id": "informatique", "nom": "Informatique", "metiers": ["dev_smart_contracts", "dev_frontend_dapp", "auditeur_securite", "ingenieur_backend", "devops_noeuds", "devrel", "analyste_onchain", "bug_hunter", "product_manager"]},
+    {"id": "com_marketing", "nom": "Communication et marketing", "metiers": ["community_manager", "growth_manager", "marketing_manager", "resp_ambassadeurs", "kol_manager", "brand_strategist", "content_strategist", "event_manager", "resp_partenariats"]},
+    {"id": "rh_management", "nom": "RH et management", "metiers": ["recruteur_web3", "coordinateur_dao", "resp_onboarding", "paie_stablecoins", "chef_projet", "resp_operations", "resp_culture_communaute"]},
+    {"id": "commerce_logistique", "nom": "Commerce international, logistique et supply chain", "metiers": ["consultant_tracabilite", "paiements_transfrontaliers", "analyste_trade_finance", "resp_supply_chain", "gestionnaire_stocks", "specialiste_douane", "consultant_integration_paiements", "resp_achats"]},
+    {"id": "finance_compta", "nom": "Finance, comptabilité et gestion", "metiers": ["analyste_defi", "comptable_crypto", "tresorier_dao", "gestionnaire_risques", "research_analyst", "gestionnaire_liquidite", "fiscaliste_crypto", "conseiller_financier_entreprises"]},
+    {"id": "design_arts", "nom": "Design, arts et création", "metiers": ["ui_ux_dapps", "artiste_nft", "designer_identite", "motion_designer", "videaste", "game_designer", "curateur_art", "directeur_artistique"]},
+    {"id": "education_sciences_sociales", "nom": "Éducation et sciences sociales", "metiers": ["formateur_web3", "concepteur_pedagogique", "mentor", "animateur_bootcamp", "resp_programme_educatif", "chercheur", "specialiste_litteratie_financiere", "charge_inclusion_financiere"]},
+    {"id": "sante_agri_ong_public", "nom": "Santé, agriculture, ONG et secteur public", "metiers": ["chef_projet_impact", "identite_numerique", "tracabilite_agricole", "fundraising_transparent", "consultant_egouvernance", "analyste_donnees_sante", "partenariats_institutionnels", "microfinance"]},
+    {"id": "vente_entrepreneuriat", "nom": "Vente et entrepreneuriat", "metiers": ["business_developer", "account_manager", "consultant_paiements_commercants", "fondateur_projet", "resp_partenariats", "operateur_p2p_otc", "consultant_adoption_pme"]},
+    {"id": "autre", "nom": "Autre ou autodidacte", "metiers": ["community_manager", "createur_contenu", "support_moderation", "testeur_produit", "ambassadeur_projet", "analyste_junior"]}
+  ],
+
+  "page_resultat": {
+    "sections": [
+      {"id": "profil", "titre": "Ton profil", "contenu": "Phrase personnalisée générée à partir de Q9 (ou profil par défaut selon la famille Q1)."},
+      {"id": "metiers", "titre": "Tes 3 métiers recommandés", "contenu": "Pour chaque métier : nom, resume, niveau d'accessibilité (scoring.niveau_acces), compétences clés (tags). Puis un métier surprise si disponible."},
+      {"id": "cours", "titre": "Ton parcours d'apprentissage", "contenu": "D'abord les bases, avec le livre 3W, UN BITCOIN en lecture seule pour le français. Ensuite un cours du métier et un cours blockchain du catalogue (version 1.3), courts sur la page de résultat, longs dans « pour aller plus loin ». S'il manque un sujet précis (DAO, tokenisation, risque), proposer l'aide d'une IA selon aide_ia, sans inventer de lien."},
+      {"id": "visibilite", "titre": "Ton plan de visibilité", "etapes": [
+        "Apprends un module, puis publie ce que tu as appris sur LinkedIn et X.",
+        "Réalise un mini-projet, puis documente-le (thread, article, étude de cas).",
+        "Le certificat ne vient pas de ce quiz. Il se paie 5 dollars en SOL, après l'examen du livre (28/30) ou via une école. Voir certificat-solana.md.",
+        "Rejoins 2 communautés et contribue."
+      ]},
+      {"id": "reputation", "titre": "Ton profil de réputation on-chain", "contenu": "Pas de certificat à la fin de l'orientation. Deux émissions, 5 dollars en SOL chacune : examen du livre à 28/30, ou certificat d'école signé par le formateur et l'apprenant, téléchargeable. Page /verifier. Voir certificat-solana.md."},
+      {"id": "consultation", "titre": "Consultation entreprise", "contenu": "Si Q6 vaut entreprise, le bouton ouvre consultation-entreprises.md. La séance couvre les paiements, la trésorerie en stablecoins pour les opérations, et l'emprunt garanti en finance décentralisée face au dossier bancaire. Pas un conseil en investissement. Le tarif de la séance n'est pas les 5 dollars du certificat."},
+      {"id": "cta", "titre": "Aller plus loin", "contenu": "Bouton selon q6.options[].cta : parcours premium ou consultation."},
+      {"id": "formation_defi", "titre": "Formation finance décentralisée", "contenu": "Parcours à part, après le livre. Cinq leçons : tokenisation et RWA, tokenomics, stablecoins, risques DeFi, DAO. Bouton Aller plus loin vers le catalogue. Voir plan-formation-defi/plan.json."}
+    ]
+  }
+}

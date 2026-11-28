@@ -1,0 +1,107 @@
+{
+  "id": "plan_formation_defi",
+  "titre": "Aller plus loin en finance décentralisée",
+  "version": "1.1",
+  "langue": "fr",
+  "lieu": "Sur la plateforme, à part du quiz. Le livre reste la porte d'entrée.",
+  "reponse_livre": "Oui pour débuter. 3W, UN BITCOIN, en lecture seule, permet de comprendre le Web3 et la finance décentralisée, et de se protéger. Il ne suffit pas pour la tokenisation, les actifs réels ni la lecture chiffrée d'une tokenomics. Ce plan commence après le livre.",
+  "avertissement": "Leçons éducatives. Pas un conseil en investissement.",
+  "bouton": {
+    "label": "Aller plus loin",
+    "regle": "Le bouton affiche les cours listés dans le module. Les URL viennent du catalogue déjà vérifié. Ne pas ajouter un lien qui n'est pas dans catalogue_cours.json."
+  },
+  "modules_rediges": [
+    {
+      "id": "tokenisation_rwa",
+      "titre": "Tokenisation et actifs du monde réel (RWA)",
+      "fichier": "01-tokenisation-et-rwa.md",
+      "mots": 1096,
+      "prerequis": "Livre 3W, UN BITCOIN : wallet, transaction, frais.",
+      "cours": [
+        {
+          "id": "idfe_actifs",
+          "titre": "Certified Digital Assets Professional",
+          "url": "https://idfe.global/en/learn/da"
+        },
+        {
+          "id": "supply_chain",
+          "titre": "Web3 and Blockchain Transformations in Global Supply Chains",
+          "url": "https://www.coursera.org/learn/web3-and-blockchain-transformations-in-global-supply-chains"
+        },
+        {
+          "id": "unic_mooc",
+          "titre": "Blockchain and Digital Assets",
+          "url": "https://www.unic.ac.cy/iff/education-and-training/free-courses-moocs/blockchain-and-digital-assets/"
+        }
+      ]
+    },
+    {
+      "id": "tokenomics",
+      "titre": "Tokenomics : l'économie d'un jeton",
+      "fichier": "02-tokenomics.md",
+      "mots": 1265,
+      "prerequis": "La leçon tokenisation, et le chapitre du livre sur le whitepaper et les signaux d'alerte.",
+      "note": "Aucun cours du catalogue ne s'appelle tokenomics. Les liens ci-dessous couvrent les morceaux : émission, gouvernance, risques, modèle économique.",
+      "cours": [
+        {
+          "id": "idfe_actifs",
+          "titre": "Certified Digital Assets Professional",
+          "url": "https://idfe.global/en/learn/da"
+        },
+        {
+          "id": "tokens_dao",
+          "titre": "Blockchains, Tokens, and The Decentralized Future",
+          "url": "https://www.coursera.org/learn/blockchains-tokens-decentralized-future"
+        },
+        {
+          "id": "defi_essentials",
+          "titre": "Decentralized Finance (DeFi) Essentials & Foundations",
+          "url": "https://www.coursera.org/learn/decentralized-finance-defi-essentials-foundations"
+        },
+        {
+          "id": "blockchain_business_models",
+          "titre": "Blockchain Business Models",
+          "url": "https://www.coursera.org/learn/blockchain-business-models"
+        }
+      ]
+    },
+    {
+      "id": "stablecoins",
+      "titre": "Les stablecoins",
+      "fichier": "03-stablecoins.md",
+      "mots": 849,
+      "prerequis": "Livre : mobile money, wallet, réseau.",
+      "cours": [
+        {"id": "idfe_fondations", "titre": "Digital Assets Foundations", "url": "https://idfe.global/en/learn/df"},
+        {"id": "idfe_actifs", "titre": "Certified Digital Assets Professional", "url": "https://idfe.global/en/learn/da"},
+        {"id": "defi_essentials", "titre": "Decentralized Finance (DeFi) Essentials & Foundations", "url": "https://www.coursera.org/learn/decentralized-finance-defi-essentials-foundations"}
+      ]
+    },
+    {
+      "id": "risques_defi",
+      "titre": "Les risques de la finance décentralisée",
+      "fichier": "04-risques-defi.md",
+      "mots": 794,
+      "prerequis": "Leçon stablecoins, et le livre sur l'approbation du wallet.",
+      "cours": [
+        {"id": "defi_essentials", "titre": "Decentralized Finance (DeFi) Essentials & Foundations", "url": "https://www.coursera.org/learn/decentralized-finance-defi-essentials-foundations"},
+        {"id": "idfe_actifs", "titre": "Certified Digital Assets Professional", "url": "https://idfe.global/en/learn/da"},
+        {"id": "cyfrin_securite", "titre": "Smart Contract Security", "url": "https://updraft.cyfrin.io/courses/security"}
+      ]
+    },
+    {
+      "id": "dao",
+      "titre": "Les DAO : décider à plusieurs",
+      "fichier": "05-dao.md",
+      "mots": 799,
+      "prerequis": "Leçon tokenomics.",
+      "cours": [
+        {"id": "tokens_dao", "titre": "Blockchains, Tokens, and The Decentralized Future", "url": "https://www.coursera.org/learn/blockchains-tokens-decentralized-future"},
+        {"id": "idfe_actifs", "titre": "Certified Digital Assets Professional", "url": "https://idfe.global/en/learn/da"},
+        {"id": "kcl_droit", "titre": "Introduction to Crypto, Digital Assets, and the Law", "url": "https://www.kcl.ac.uk/professional-education/catalogue/crypto-digital-assets-and-the-law"}
+      ]
+    }
+  ],
+  "modules_suivants": [],
+  "consigne_devs": "Afficher le texte du fichier, puis le bouton Aller plus loin. Chaque lien du bouton ouvre le cours externe. Ne pas héberger ces cours. Le livre, lui, reste dans le lecteur, sans téléchargement."
+}

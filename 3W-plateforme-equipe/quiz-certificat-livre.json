@@ -1,0 +1,345 @@
+{
+  "meta": {
+    "nom": "Examen du livre 3W, UN BITCOIN",
+    "langue": "fr",
+    "nombre_questions": 30,
+    "type": "choix_unique",
+    "reussite": "28 bonnes réponses sur 30",
+    "en_dessous": "échec",
+    "paiement": "5 dollars en SOL, seulement après la réussite, pour établir le certificat",
+    "examen": "gratuit, recommençable",
+    "ne_delivre_pas": "Le quiz d'orientation ne mène pas à cet examen."
+  },
+  "questions": [
+    {
+      "id": "e01", "theme": "blockchain",
+      "texte": "Dans le livre, à quoi sert surtout l'image du grand livre ?",
+      "options": [
+        {"id": "a", "label": "À un coffre qui rend les prix stables"},
+        {"id": "b", "label": "À un registre partagé des transactions, que plusieurs personnes peuvent vérifier"},
+        {"id": "c", "label": "À une banque qui annule un paiement sur demande"},
+        {"id": "d", "label": "À un groupe privé dont les opérations restent invisibles"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e02", "theme": "blockchain",
+      "texte": "Pourquoi parle-t-on d'une chaîne de blocs ?",
+      "options": [
+        {"id": "a", "label": "Parce que chaque bloc est relié au précédent, et modifier un ancien bloc casse la suite"},
+        {"id": "b", "label": "Parce que les pièces sont fabriquées dans une usine, bloc après bloc"},
+        {"id": "c", "label": "Parce qu'un seul ordinateur range les paiements dans l'ordre qu'il choisit"},
+        {"id": "d", "label": "Parce que la chaîne s'efface chaque soir"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e03", "theme": "blockchain",
+      "texte": "À quoi sert le consensus ?",
+      "options": [
+        {"id": "a", "label": "À fixer le prix du bitcoin pour le lendemain"},
+        {"id": "b", "label": "À faire accorder les participants sur l'état du registre"},
+        {"id": "c", "label": "À remplacer la phrase secrète du wallet"},
+        {"id": "d", "label": "À éviter de payer les frais de transaction"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e04", "theme": "bitcoin_ethereum",
+      "texte": "Quelle différence le livre pose-t-il entre Bitcoin et Ethereum ?",
+      "options": [
+        {"id": "a", "label": "Bitcoin est présenté comme une ancre de valeur, Ethereum comme un ordinateur programmable"},
+        {"id": "b", "label": "Bitcoin sert à créer des applications, Ethereum sert seulement à payer un café"},
+        {"id": "c", "label": "Les deux sont la même pièce, avec deux noms commerciaux"},
+        {"id": "d", "label": "Ethereum efface Bitcoin dès qu'une transaction est confirmée"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e05", "theme": "achat",
+      "texte": "Avant le premier achat sur une plateforme, que demande en général le KYC ?",
+      "options": [
+        {"id": "a", "label": "La phrase secrète du wallet, envoyée par message"},
+        {"id": "b", "label": "De vérifier l'identité du client"},
+        {"id": "c", "label": "D'accepter un rendement garanti"},
+        {"id": "d", "label": "De publier son adresse sur un réseau social"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e06", "theme": "achat",
+      "texte": "Dans le livre, le mobile money sert surtout à quoi au début ?",
+      "options": [
+        {"id": "a", "label": "À entrer vers la crypto depuis un moyen de paiement déjà utilisé, via une plateforme connue"},
+        {"id": "b", "label": "À stocker la phrase secrète chez l'opérateur téléphonique"},
+        {"id": "c", "label": "À annuler une transaction déjà confirmée sur la blockchain"},
+        {"id": "d", "label": "À remplacer un wallet"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e07", "theme": "achat",
+      "texte": "Quelqu'un vous écrit en privé : « envoie le mobile money sur ce numéro, je t'achète le bitcoin ». Que faut-il faire ?",
+      "options": [
+        {"id": "a", "label": "Envoyer tout de suite, si la personne promet un bonus"},
+        {"id": "b", "label": "Refuser, et passer par une plateforme que vous avez choisie vous-même"},
+        {"id": "c", "label": "Envoyer la moitié, pour tester"},
+        {"id": "d", "label": "Donner la phrase secrète pour qu'il fasse l'achat à votre place"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e08", "theme": "wallet",
+      "texte": "Que veut dire « pas tes clés, pas tes pièces » ?",
+      "options": [
+        {"id": "a", "label": "Si vous ne contrôlez pas les clés, vous ne contrôlez pas vraiment les pièces"},
+        {"id": "b", "label": "Une plateforme rembourse toujours ce qui est sur son compte"},
+        {"id": "c", "label": "La phrase secrète peut être envoyée au support"},
+        {"id": "d", "label": "Les clés publiques doivent rester cachées"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e09", "theme": "wallet",
+      "texte": "Quelle différence y a-t-il entre un hot wallet et un cold wallet ?",
+      "options": [
+        {"id": "a", "label": "Le hot wallet est connecté à Internet, le cold wallet garde les clés hors ligne"},
+        {"id": "b", "label": "Le cold wallet est un compte sur un réseau social"},
+        {"id": "c", "label": "Le hot wallet ne peut pas envoyer de transaction"},
+        {"id": "d", "label": "Les deux affichent la phrase secrète sur une page web"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e10", "theme": "wallet",
+      "texte": "La phrase secrète, ou seed phrase, de 12 ou 24 mots, sert à quoi ?",
+      "options": [
+        {"id": "a", "label": "À retrouver le wallet et les fonds. Elle ne se partage pas, et elle ne se range pas dans une photo ou un message"},
+        {"id": "b", "label": "À se connecter au site de l'école"},
+        {"id": "c", "label": "À payer les frais de la transaction à la place du gas"},
+        {"id": "d", "label": "À la donner au formateur pour qu'il signe le certificat"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e11", "theme": "wallet",
+      "texte": "Que peut-on montrer à quelqu'un qui doit vous envoyer des fonds ?",
+      "options": [
+        {"id": "a", "label": "L'adresse publique"},
+        {"id": "b", "label": "La phrase secrète"},
+        {"id": "c", "label": "La clé privée"},
+        {"id": "d", "label": "La capture d'écran de la phrase dans les notes du téléphone"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e12", "theme": "transaction",
+      "texte": "Vous collez la bonne adresse, mais sur le mauvais réseau. Que risque-t-il d'arriver ?",
+      "options": [
+        {"id": "a", "label": "Rien : le réseau se corrige tout seul"},
+        {"id": "b", "label": "Les fonds peuvent être perdus ou bloqués. Le réseau fait partie du paiement"},
+        {"id": "c", "label": "La banque annule l'envoi le lendemain"},
+        {"id": "d", "label": "Le wallet change de phrase secrète"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e13", "theme": "transaction",
+      "texte": "Les frais appelés gas, c'est quoi ?",
+      "options": [
+        {"id": "a", "label": "Le prix pour faire inscrire la transaction sur le réseau"},
+        {"id": "b", "label": "Un impôt prélevé par le livre"},
+        {"id": "c", "label": "La phrase secrète abrégée"},
+        {"id": "d", "label": "Un rendement versé chaque nuit"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e14", "theme": "transaction",
+      "texte": "Une transaction est confirmée, et vous vous êtes trompé d'adresse. Que peut faire la plateforme ?",
+      "options": [
+        {"id": "a", "label": "L'annuler si vous écrivez au support dans l'heure"},
+        {"id": "b", "label": "Rien sur la blockchain : une transaction confirmée ne revient pas"},
+        {"id": "c", "label": "Changer le destinataire dans le bloc déjà écrit"},
+        {"id": "d", "label": "Remplacer l'adresse par votre e-mail"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e15", "theme": "dapp",
+      "texte": "Connecter son wallet à une application, c'est quoi ?",
+      "options": [
+        {"id": "a", "label": "Montrer que ce wallet est là. Ce n'est pas encore une autorisation de dépenser"},
+        {"id": "b", "label": "Donner la phrase secrète au site"},
+        {"id": "c", "label": "Vider le wallet vers le site, automatiquement"},
+        {"id": "d", "label": "Transformer le wallet en compte bancaire"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e16", "theme": "dapp",
+      "texte": "Pourquoi l'approbation, ou allowance, est-elle un piège pour un débutant ?",
+      "options": [
+        {"id": "a", "label": "Elle autorise un programme à prendre des jetons, parfois sans plafond clair"},
+        {"id": "b", "label": "Elle baisse les frais à zéro"},
+        {"id": "c", "label": "Elle empêche toute transaction future"},
+        {"id": "d", "label": "Elle remplace le KYC"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e17", "theme": "dapp",
+      "texte": "Signer un message et envoyer une transaction, est-ce le même geste ?",
+      "options": [
+        {"id": "a", "label": "Oui. Les deux déplacent toujours les fonds"},
+        {"id": "b", "label": "Non. Signer prouve que c'est vous. Envoyer déplace des fonds. Il faut lire avant d'accepter"},
+        {"id": "c", "label": "Signer envoie la phrase secrète, envoyer la cache"},
+        {"id": "d", "label": "Envoyer est sans effet tant que le site est joli"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e18", "theme": "defi",
+      "texte": "Un taux très élevé est affiché sur une application de finance décentralisée. Que doit rappeler le livre ?",
+      "options": [
+        {"id": "a", "label": "Plus le taux est haut, plus c'est sûr"},
+        {"id": "b", "label": "Le rendement a des risques propres : le contrat, le prix, et l'origine de l'argent versé"},
+        {"id": "c", "label": "Le taux est garanti par une banque du pays"},
+        {"id": "d", "label": "Il suffit de connecter le wallet, sans rien approuver"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e19", "theme": "defi",
+      "texte": "Vous déposez une garantie et vous empruntez. Le prix de la garantie baisse fortement. Que peut faire le programme ?",
+      "options": [
+        {"id": "a", "label": "Attendre votre accord par téléphone"},
+        {"id": "b", "label": "Vendre la garantie pour couvrir l'emprunt, selon la règle déjà acceptée"},
+        {"id": "c", "label": "Effacer la dette sans toucher au dépôt"},
+        {"id": "d", "label": "Changer votre phrase secrète"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e20", "theme": "defi",
+      "texte": "Un stablecoin qui promet de valoir un dollar, c'est quoi au juste ?",
+      "options": [
+        {"id": "a", "label": "Un billet déjà dans votre poche"},
+        {"id": "b", "label": "Un jeton dont la valeur repose sur une promesse de réserve, ou sur un mécanisme qui peut casser"},
+        {"id": "c", "label": "Une pièce que la blockchain rembourse toujours à un dollar"},
+        {"id": "d", "label": "Le solde du mobile money, sous un autre nom"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e21", "theme": "web3",
+      "texte": "Dans le livre, un NFT est présenté d'abord comme quoi ?",
+      "options": [
+        {"id": "a", "label": "Un titre de propriété numérique, pas une promesse de revente"},
+        {"id": "b", "label": "Un virement bancaire annulable"},
+        {"id": "c", "label": "La phrase secrète d'un groupe"},
+        {"id": "d", "label": "Un diplôme d'État"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e22", "theme": "web3",
+      "texte": "Que veut dire passer de « lire et écrire » à « lire, écrire et posséder » ?",
+      "options": [
+        {"id": "a", "label": "L'utilisateur peut détenir lui-même un actif numérique, pas seulement le consulter sur la plateforme d'un autre"},
+        {"id": "b", "label": "Il faut posséder une banque pour ouvrir un wallet"},
+        {"id": "c", "label": "Le site possède les clés à la place de l'utilisateur, pour le protéger"},
+        {"id": "d", "label": "Posséder veut dire poster plus de messages"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e23", "theme": "tokenomics",
+      "texte": "Avant de faire confiance à l'économie d'un jeton, que faut-il pouvoir lire ?",
+      "options": [
+        {"id": "a", "label": "Combien de jetons existent, qui les reçoit, et quand ils arrivent vraiment sur le marché"},
+        {"id": "b", "label": "Seulement le logo et le nom du projet"},
+        {"id": "c", "label": "Le nombre d'abonnés sur un réseau social"},
+        {"id": "d", "label": "La promesse d'un pourcentage par jour"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e24", "theme": "tokenomics",
+      "texte": "Quel signal doit vous arrêter ?",
+      "options": [
+        {"id": "a", "label": "Un calendrier de déblocage publié, avec une adresse que vous pouvez vérifier"},
+        {"id": "b", "label": "Un rendement quotidien garanti, payé par les nouveaux arrivants"},
+        {"id": "c", "label": "Une équipe dont les jetons sont bloqués longtemps"},
+        {"id": "d", "label": "Un document qui explique à quoi sert le jeton dans le service"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e25", "theme": "risque",
+      "texte": "Quelle est la règle d'or du livre avant de mettre de l'argent ?",
+      "options": [
+        {"id": "a", "label": "Emprunter pour aller plus vite"},
+        {"id": "b", "label": "Ne risquer que de l'argent que vous pouvez perdre"},
+        {"id": "c", "label": "Mettre tout le salaire dès le premier jour"},
+        {"id": "d", "label": "Suivre celui qui crie le plus fort"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e26", "theme": "risque",
+      "texte": "Le FOMO, dans le livre, c'est quoi ?",
+      "options": [
+        {"id": "a", "label": "La peur de rater une hausse, qui pousse à acheter sans lire"},
+        {"id": "b", "label": "Un type de wallet froid"},
+        {"id": "c", "label": "Le nom des frais de transaction"},
+        {"id": "d", "label": "Une vérification d'identité"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e27", "theme": "arnaques",
+      "texte": "Quelle est la menace que le livre place en numéro un ?",
+      "options": [
+        {"id": "a", "label": "Le phishing : un faux message ou un faux site qui vole les accès"},
+        {"id": "b", "label": "Un frais de gas un peu plus haut que la veille"},
+        {"id": "c", "label": "Un livre lu trop lentement"},
+        {"id": "d", "label": "Une adresse publique montrée pour recevoir un paiement"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e28", "theme": "arnaques",
+      "texte": "Un site copie une vraie application et vous demande d'approuver une transaction. De quoi s'agit-il ?",
+      "options": [
+        {"id": "a", "label": "D'un contrôle normal du KYC"},
+        {"id": "b", "label": "D'un faux site, du type drainer, qui cherche à vider le wallet"},
+        {"id": "c", "label": "D'une mise à jour obligatoire de la phrase secrète"},
+        {"id": "d", "label": "D'un certificat d'école"}
+      ],
+      "bonne_reponse": "b"
+    },
+    {
+      "id": "e29", "theme": "arnaques",
+      "texte": "Un projet lève de l'argent, puis la liquidité disparaît et les vendeurs ne peuvent plus sortir. Comment le livre nomme-t-il ce cas ?",
+      "options": [
+        {"id": "a", "label": "Un rug pull"},
+        {"id": "b", "label": "Un consensus"},
+        {"id": "c", "label": "Un cold wallet"},
+        {"id": "d", "label": "Un KYC réussi"}
+      ],
+      "bonne_reponse": "a"
+    },
+    {
+      "id": "e30", "theme": "reflexe",
+      "texte": "Juste avant d'envoyer des fonds, que vérifiez-vous ?",
+      "options": [
+        {"id": "a", "label": "L'adresse, le réseau, et le fait que personne ne vous presse"},
+        {"id": "b", "label": "Seulement le logo du site"},
+        {"id": "c", "label": "Le nombre de likes sous le message"},
+        {"id": "d", "label": "Que la phrase secrète est bien dans le presse-papiers, prête à être collée"}
+      ],
+      "bonne_reponse": "a"
+    }
+  ]
+}
