@@ -190,10 +190,11 @@ export default async function AdminPage() {
           <span className="font-medium">PLATFORM_SIGNER_PRIVATE_KEY</span>.
         </p>
         <p className="mt-4">
-          Le registre <span className="font-medium">.data/</span> ne survit pas
-          aux redémarrages de Vercel. Les certificats émis restent lisibles sur
-          Devnet, mais les passes d’examen et les brouillons locaux peuvent
-          disparaître.
+          En local, le registre est dans <span className="font-medium">.data/</span>.
+          Sur Vercel, il est dans <span className="font-medium">/tmp/w3-edu-data</span> :
+          ce dossier est inscriptible mais éphémère et propre à chaque instance.
+          Les certificats émis restent lisibles sur Devnet, mais les passes
+          d’examen et les brouillons locaux peuvent disparaître.
         </p>
       </div>
 

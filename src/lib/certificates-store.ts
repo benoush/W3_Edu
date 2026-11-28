@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
-import path from "path";
 import { PublicKey } from "@solana/web3.js";
+import { DATA_DIR, STORE_PATHS } from "./storage-paths";
 
 export type CertificateType = "livre" | "ecole";
 export type CertificateStatus =
@@ -76,10 +76,9 @@ export interface EnterpriseConsultationRecord {
   createdAt: string;
 }
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const STORE_PATH = path.join(DATA_DIR, "certificates.json");
-const EXAM_PASSES_PATH = path.join(DATA_DIR, "exam-passes.json");
-const CONSULTATIONS_PATH = path.join(DATA_DIR, "consultations.json");
+const STORE_PATH = STORE_PATHS.certificates;
+const EXAM_PASSES_PATH = STORE_PATHS.examPasses;
+const CONSULTATIONS_PATH = STORE_PATHS.consultations;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

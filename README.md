@@ -115,10 +115,16 @@ pour payer les frais et la rente.
 - liste des certificats du registre local, confrontés à leur compte on-chain ;
 - révocation d’un certificat émis, avec signature serveur par l’autorité.
 
-⚠️ Avec le stockage `.data/` conservé tel quel, les passes d’examen, brouillons
-d’école et révocations locales peuvent disparaître lors d’un redémarrage Vercel.
-La vérité des certificats émis reste sur Devnet. Pour un usage public durable,
-brancher une base (Postgres/Neon ou Vercel KV) sur `certificates-store.ts`.
+⚠️ Le serveur Vercel ne peut pas écrire dans `/var/task` (lecture seule). Le code
+utilise donc `.data/` en local et `/tmp/w3-edu-data` sur Vercel (`src/lib/storage-paths.ts`).
+Ce dossier est inscriptible mais **éphémère et propre à chaque instance** : les
+passes d’examen, brouillons d’école et révocations locales peuvent disparaître ou
+ne pas être visibles d’une requête à l’autre. La vérité des certificats émis reste
+sur Devnet. Pour un usage public durable, brancher une base (Postgres/Neon,
+Vercel KV ou Vercel Blob) sur `certificates-store.ts`.
+
+Solana ne remplace pas cette base : il conserve les certificats émis (identifiant,
+score, statut, URI des métadonnées), pas les passes d’examen ni les brouillons.
 
 ⚠️ `IRYS_SOLANA_PRIVATE_KEY` doit correspondre à une adresse Irys financée sur
 Devnet pour que l’upload persistant fonctionne. Sinon le code retombe sur les

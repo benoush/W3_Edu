@@ -1,5 +1,4 @@
 import fs from "fs/promises";
-import path from "path";
 import { Keypair, clusterApiUrl } from "@solana/web3.js";
 import { Uploader } from "@irys/upload";
 import { Solana } from "@irys/upload-solana";
@@ -8,9 +7,9 @@ import {
   type CertificateRecord,
 } from "./certificates-store";
 import { renderCertificateSvg } from "./certificate-svg";
+import { DATA_DIR, IS_VERCEL, STORE_PATHS } from "./storage-paths";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const UPLOADER_KEYPAIR_PATH = path.join(DATA_DIR, "irys-devnet-keypair.json");
+const UPLOADER_KEYPAIR_PATH = STORE_PATHS.irysKeypair;
 
 const IRYS_GATEWAY_URL = (
   process.env.NEXT_PUBLIC_IRYS_GATEWAY_URL || "https://gateway.irys.xyz"
@@ -67,6 +66,12 @@ async function loadOrCreateUploaderKeypair(): Promise<Keypair> {
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     if (code !== "ENOENT") throw err;
+  }
+
+  if (IS_VERCEL) {
+    throw new Error(
+      "IRYS_SOLANA_PRIVATE_KEY est obligatoire sur Vercel : aucune clé d'upload ne peut être persistée dans le serveur."
+    );
   }
 
   const fresh = Keypair.generate();
