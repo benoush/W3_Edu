@@ -38,10 +38,10 @@ const en: Record<string, string> = {
     "Embedded read-only access • No downloads or printing",
   "Progression lecture": "Reading progress",
   "blocs": "sections",
-  "Passer l’examen du livre (30 questions)": "Take the book exam (30 questions)",
-  "Passer l'examen du livre (30 questions)": "Take the book exam (30 questions)",
-  "Parcourez les 7 blocs du livre pour débloquer l'examen officiel (30 questions, 28/30 requis).":
-    "Read all 7 sections to unlock the official exam (30 questions; 28/30 required).",
+  "Passer l’examen du livre (10 questions)": "Take the book exam (10 questions)",
+  "Passer l'examen du livre (10 questions)": "Take the book exam (10 questions)",
+  "Parcourez les 7 blocs du livre pour débloquer l'examen officiel (10 questions, 9/10 requis).":
+    "Read all 7 sections to unlock the official exam (10 questions; 9/10 required).",
   "Chapitres pour les bases": "Chapters covering the essentials",
   "Acheter l'ouvrage complet sur 3wunbitcoin.com":
     "Buy the complete book at 3wunbitcoin.com",
@@ -219,8 +219,8 @@ const en: Record<string, string> = {
     "An NFT is first and foremost a verifiable digital record of ownership or proof—not a promise of resale at a higher price or a state diploma.",
   "Pour les créateurs, écoles et organismes, un NFT non-transférable (Soulbound) permet de prouver publiquement un droit ou une réussite sans possibilité de cession frauduleuse.":
     "For creators, schools, and organizations, a non-transferable NFT (Soulbound) can publicly prove a right or achievement without the possibility of fraudulent transfer.",
-  "Exemple concret : le certificat délivré sur cette plateforme après réussite à l'examen (28/30) ou via une école partenaire est vérifiable publiquement sur /verifier.":
-    "Example: a certificate issued on this platform after passing the exam (28/30) or through a partner school can be publicly verified at /verifier.",
+  "Exemple concret : le certificat délivré sur cette plateforme après réussite à l'examen (9/10) ou via une école partenaire est vérifiable publiquement sur /verifier.":
+    "Example: a certificate issued on this platform after passing the exam (9/10) or through a partner school can be publicly verified at /verifier.",
   "Lire un projet, tokenomics, signaux d'alerte et arnaques":
     "Reading a project: tokenomics, warning signs, and scams",
   "Analyser l'économie d'un jeton sans céder au FOMO et reconnaître les menaces principales : phishing, drainers et rug pulls.":
@@ -247,10 +247,10 @@ const en: Record<string, string> = {
     "Separate use cases: keep a wallet for everyday use and testing, and store significant reserves offline.",
   "Toujours relier les bases du Web3 à son métier d'origine (droit, finance, commerce, design, informatique, communication…) plutôt que de chercher un gain rapide.":
     "Build on your existing profession (law, finance, business, design, IT, communications, etc.) instead of chasing quick profits.",
-  "Une fois ces 7 blocs maîtrisés, vous pouvez passer gratuitement l'examen officiel du livre (30 questions, 28 bonnes réponses requises pour débloquer l'émission du certificat à 5 $ en SOL).":
-    "Once you have completed these 7 sections, you can take the official book exam for free (30 questions; 28 correct answers are required to unlock certificate issuance for $5 in SOL).",
-  "Félicitations ! Une fois tous les chapitres lus, l'examen de 30 questions de « 3W, UN BITCOIN » est débloqué.":
-    "Congratulations! Once you have read every chapter, the 30-question exam for “3W, UN BITCOIN” is unlocked.",
+  "Une fois ces 7 blocs maîtrisés, vous pouvez passer gratuitement l'examen officiel du livre (10 questions, 9 bonnes réponses requises pour débloquer l'émission du certificat à 5 $ en SOL).":
+    "Once you have completed these 7 sections, you can take the official book exam for free (10 questions; 9 correct answers are required to unlock certificate issuance for $5 in SOL).",
+  "Félicitations ! Une fois tous les chapitres lus, l'examen de 10 questions de « 3W, UN BITCOIN » est débloqué.":
+    "Congratulations! Once you have read every chapter, the 10-question exam for “3W, UN BITCOIN” is unlocked.",
   "Quel est ton domaine de formation ou d'expérience principal ?":
     "What is your main field of study or experience?",
   "Quel est ton niveau en Web3 ?": "What is your Web3 experience level?",
@@ -424,11 +424,11 @@ const en: Record<string, string> = {
     "Solana certificates • Metaplex Core Soulbound + Irys/Arweave",
   "Établir un certificat vérifiable (5 $ en SOL)":
     "Create a verifiable certificate ($5 in SOL)",
-  "Le quiz d'orientation ne délivre pas de certificat. Deux émissions seulement : examen du livre (28/30 minimum) ou école du numérique (double signature formateur + apprenant). Ce n'est pas un diplôme d'État : la preuve publique reste la page":
-    "The career guidance quiz does not issue certificates. Certificates are issued only after passing the book exam (at least 28/30) or through a digital school (trainer and learner co-sign). This is not a state diploma; the public proof is available at",
+  "Le quiz d'orientation ne délivre pas de certificat. Deux émissions seulement : examen du livre (9/10 minimum) ou école du numérique (double signature formateur + apprenant). Ce n'est pas un diplôme d'État : la preuve publique reste la page":
+    "The career guidance quiz does not issue certificates. Certificates are issued only after passing the book exam (at least 9/10) or through a digital school (trainer and learner co-sign). This is not a state diploma; the public proof is available at",
   "Tarif émission (cours live)": "Issuance fee (live quote)",
   "Calcul en cours...": "Calculating...",
-  "Cas 1 : Examen du livre (30 questions)": "Case 1: Book exam (30 questions)",
+  "Cas 1 : Examen du livre (10 questions)": "Case 1: Book exam (10 questions)",
   "Cas 2 : École du numérique (double signature)":
     "Case 2: Digital school (co-signed)",
   "Mes certificats": "My certificates",
@@ -440,8 +440,8 @@ const en: Record<string, string> = {
   "Solana Explorer (Tx)": "Solana Explorer (transaction)",
   "L'examen du livre s'ouvre après la lecture de":
     "The book exam unlocks after reading",
-  "Conformément aux règles de la plateforme, l'examen de 30 questions n'est proposé qu'après avoir parcouru les 7 blocs du livre en lecture seule (jamais après le quiz d'orientation).":
-    "In accordance with platform rules, the 30-question exam is available only after reading all 7 sections of the book (not after the career guidance quiz).",
+  "Conformément aux règles de la plateforme, l'examen de 10 questions n'est proposé qu'après avoir parcouru les 7 blocs du livre en lecture seule (jamais après le quiz d'orientation).":
+    "In accordance with platform rules, the 10-question exam is available only after reading all 7 sections of the book (not after the career guidance quiz).",
   "Lire 3W, UN BITCOIN (lecture seule)": "Read 3W, UN BITCOIN (read-only)",
   "questions à choix unique": "multiple-choice questions",
   "Réussite :": "Passing score:",
@@ -450,7 +450,7 @@ const en: Record<string, string> = {
   "Progression :": "Progress:",
   "questions — Aucun paiement requis pour soumettre l'examen.":
     "questions — No payment required to submit the exam.",
-  "Corriger mes 30 réponses": "Grade my 30 answers",
+  "Corriger mes réponses": "Grade my answers",
   "Examen réussi ! Seuil atteint": "Exam passed! Passing score achieved",
   "minimum": "minimum",
   "Échec — Il faut au moins": "Not passed — You need at least",
@@ -589,8 +589,8 @@ const en: Record<string, string> = {
   "au quiz d'orientation, au livre en lecture seule, aux leçons DeFi et aux certificats":
     "the career quiz, read-only book, DeFi lessons, and certificates",
   "Orientation métier, lecture de": "Career guidance, read",
-  "leçons DeFi, examen (28/30) et signature de vos certificats.":
-    "the DeFi lessons, take the exam (28/30), and sign your certificates.",
+  "leçons DeFi, examen (9/10) et signature de vos certificats.":
+    "the DeFi lessons, take the exam (9/10), and sign your certificates.",
   "Certifiez vos apprenants en fin de formation (double signature formateur + apprenant, 5 $ en SOL par certificat).":
     "Issue certificates to your learners at the end of training (trainer and learner co-sign; $5 in SOL per certificate).",
   "Phantom • Solflare • Backpack • Wallets Solana compatibles":
@@ -667,8 +667,8 @@ const en: Record<string, string> = {
     "Learn a module, then share what you learned on LinkedIn and X.",
   "Réalise un mini-projet, puis documente-le (thread, article, étude de cas).":
     "Build a small project, then document it (thread, article, or case study).",
-  "Le certificat ne vient pas de ce quiz. Il se paie 5 dollars en SOL, après l'examen du livre (28/30) ou via une école. Voir certificat-solana.md.":
-    "This quiz does not issue a certificate. A certificate costs $5 in SOL after passing the book exam (28/30) or through a school. See certificat-solana.md.",
+  "Le certificat ne vient pas de ce quiz. Il se paie 5 dollars en SOL, après l'examen du livre (9/10) ou via une école. Voir certificat-solana.md.":
+    "This quiz does not issue a certificate. A certificate costs $5 in SOL after passing the book exam (9/10) or through a school. See certificat-solana.md.",
   "Rejoins 2 communautés et contribue.": "Join 2 communities and contribute.",
   "Ton domaine": "Your field",
   "FR + EN": "FR + EN",
@@ -691,7 +691,7 @@ const en: Record<string, string> = {
   "Je vise le métier [nom]. J'ai déjà ces compétences : [Q9]. Explique [sujet] sans jargon, en 5 leçons courtes, avec un exercice à chaque fois. Indique quel chapitre de 3W, UN BITCOIN ou quel cours du catalogue permet de vérifier ce que tu affirmes.":
     "I am aiming for the career [nom]. I already have these skills: [Q9]. Explain [sujet] without jargon in 5 short lessons, with one exercise each. Point me to the chapter in 3W, UN BITCOIN or a course in the catalogue that can verify your claims.",
   "Examen du livre 3W, UN BITCOIN": "3W, UN BITCOIN book exam",
-  "28 bonnes réponses sur 30": "28 correct answers out of 30",
+  "9 bonnes réponses sur 10": "9 correct answers out of 10",
   "5 dollars en SOL, seulement après la réussite, pour établir le certificat":
     "$5 in SOL, payable only after passing, to issue the certificate",
   "gratuit, recommençable": "free; can be retaken",

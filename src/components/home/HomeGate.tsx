@@ -38,7 +38,7 @@ const CARDS = [
   {
     href: "/examen",
     title: "Le certificat",
-    text: "Examen à 28/30, puis 5 $ en SOL.",
+    text: "Examen à 9/10, puis 5 $ en SOL.",
     icon: Award,
     tone: "bg-ink/5 text-ink",
   },
@@ -76,7 +76,7 @@ export function HomeGate() {
             <p className="home-rise-late mt-6 max-w-[48ch] text-[16px] text-ink/75 sm:text-lg">
               Connectez un wallet Solana pour lire <em>3W, UN BITCOIN</em>,
               explorer les métiers Web3 et découvrir la DeFi. L&apos;examen
-              ouvre le certificat à partir de 28 bonnes réponses sur 30.
+              ouvre le certificat à partir de 9 bonnes réponses sur 10.
             </p>
             <div className="home-rise-late mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
               <Button

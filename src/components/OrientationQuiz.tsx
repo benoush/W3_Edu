@@ -774,7 +774,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                   {t("Le quiz d'orientation ne délivre")}{" "}
                   <strong>{t("pas de certificat")}</strong>. {t("Le certificat Solana se paie")} <strong>5 $ en SOL</strong> {t("dans deux cas seulement :")}
-                  après réussite à l&apos;examen du livre (<strong>28/30</strong>
+                  après réussite à l&apos;examen du livre (<strong>9/10</strong>
                   ), ou via une école du numérique (double signature formateur +
                   apprenant).
                 </p>

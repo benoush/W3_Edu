@@ -85,14 +85,20 @@ export function IssueCertificate() {
   }
 
   const stored = readExamPass();
-  if (!stored?.passed || stored.wallet !== publicKey.toBase58() || !stored.passToken) {
+  if (
+    !stored?.passed ||
+    stored.wallet !== publicKey.toBase58() ||
+    !stored.passToken ||
+    stored.totalQuestions !== EXAM_QUESTION_LIMIT ||
+    stored.score < EXAM_PASSING_SCORE
+  ) {
     return (
       <div className="max-w-[680px]">
         <h1>Pas encore de certificat</h1>
         <p className="mt-4">
-          Passez l&apos;examen du livre pour en obtenir un. Le bouton
-          n&apos;apparaît qu&apos;à partir de {EXAM_PASSING_SCORE} sur{" "}
-          {EXAM_QUESTION_LIMIT}.
+          Passez (ou repassez) l&apos;examen du livre pour en obtenir un :{" "}
+          {EXAM_QUESTION_LIMIT} questions, {EXAM_PASSING_SCORE} bonnes réponses
+          minimum. Le bouton n&apos;apparaît qu&apos;après réussite.
         </p>
         <ButtonLink href="/examen" className="mt-8">
           Passer l&apos;examen
