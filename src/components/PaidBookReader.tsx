@@ -291,9 +291,35 @@ function ProtectedReader({ status }: { status: BookStatus }) {
   const [showContents, setShowContents] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(1);
   const [outlineQuery, setOutlineQuery] = useState("");
+  const [naturalSize, setNaturalSize] = useState({ width: 0, height: 0 });
+  const [frameSize, setFrameSize] = useState({ width: 0, height: 0 });
   const contentsRef = useRef<HTMLElement>(null);
   const pageFrameRef = useRef<HTMLDivElement>(null);
   const zoom = ZOOM_LEVELS[zoomIndex];
+
+  useEffect(() => {
+    const frame = pageFrameRef.current;
+    if (!frame) return;
+    const measure = () => {
+      const style = window.getComputedStyle(frame);
+      const width =
+        frame.clientWidth -
+        (Number.parseFloat(style.paddingLeft) || 0) -
+        (Number.parseFloat(style.paddingRight) || 0);
+      const height =
+        frame.clientHeight -
+        (Number.parseFloat(style.paddingTop) || 0) -
+        (Number.parseFloat(style.paddingBottom) || 0);
+      setFrameSize({
+        width: Math.max(0, width),
+        height: Math.max(0, height),
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -405,10 +431,30 @@ function ProtectedReader({ status }: { status: BookStatus }) {
   const progress = pageCount
     ? Math.min(100, Math.round((page / pageCount) * 100))
     : 0;
-  const imageStyle =
-    zoom <= 1
-      ? { height: `${zoom * 100}%`, width: "auto", maxWidth: "100%" }
-      : { width: `${zoom * 100}%`, height: "auto", maxWidth: "none" };
+  const pageDisplay = useMemo(() => {
+    if (
+      !naturalSize.width ||
+      !naturalSize.height ||
+      !frameSize.width ||
+      !frameSize.height
+    ) {
+      return null;
+    }
+    const fit = Math.min(
+      frameSize.width / naturalSize.width,
+      frameSize.height / naturalSize.height
+    );
+    const width = naturalSize.width * fit * zoom;
+    const height = naturalSize.height * fit * zoom;
+    return {
+      width: Math.round(width),
+      height: Math.round(height),
+      overflows: width > frameSize.width + 1 || height > frameSize.height + 1,
+    };
+  }, [naturalSize, frameSize, zoom]);
+  const imageStyle = pageDisplay
+    ? { width: `${pageDisplay.width}px`, height: `${pageDisplay.height}px` }
+    : { width: "100%", height: "auto", maxWidth: "100%" };
 
   useEffect(() => {
     const active = contentsRef.current?.querySelector('[aria-current="page"]');
@@ -589,13 +635,13 @@ function ProtectedReader({ status }: { status: BookStatus }) {
             <div
               ref={pageFrameRef}
               className={`flex h-[calc(100vh-10.5rem)] min-h-[420px] overflow-auto rounded-2xl border border-stone bg-white px-3 py-3 shadow-[0_18px_48px_rgba(16,26,20,0.07)] sm:px-5 sm:py-5 ${
-                zoom > 1 ? "items-start" : "items-center"
+                pageDisplay?.overflows ? "items-start" : "items-center"
               }`}
             >
               <div
                 className={
-                  zoom > 1
-                    ? "flex w-full justify-start"
+                  pageDisplay?.overflows
+                    ? "flex w-max min-w-full justify-start"
                     : "flex h-full w-full items-center justify-center"
                 }
               >
@@ -606,7 +652,12 @@ function ProtectedReader({ status }: { status: BookStatus }) {
                   src={`/api/book/page/${page}`}
                   alt={`Page ${page} du livre 3W, UN BITCOIN`}
                   style={imageStyle}
-                  onLoad={() => {
+                  onLoad={(event) => {
+                    const image = event.currentTarget;
+                    setNaturalSize({
+                      width: image.naturalWidth,
+                      height: image.naturalHeight,
+                    });
                     setImageLoading(false);
                     setError(null);
                   }}
@@ -632,7 +683,10 @@ function ProtectedReader({ status }: { status: BookStatus }) {
                   zoom={zoom}
                   onZoomIn={() => changeZoom(1)}
                   onZoomOut={() => changeZoom(-1)}
-                  onReset={() => setZoomIndex(1)}
+                  onReset={() => {
+                    setZoomIndex(1);
+                    pageFrameRef.current?.scrollTo({ top: 0, left: 0 });
+                  }}
                 />
               </div>
             </div>
