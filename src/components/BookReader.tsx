@@ -253,11 +253,17 @@ export function BookReader({
             }`}
           >
             {preview
-              ? "Ce premier chapitre se lit sans wallet. La suite et l'examen demandent une connexion."
+              ? "Aperçu sans wallet"
               : read
                 ? "Chapitre lu"
                 : "Pas encore lu"}
           </p>
+          {preview && (
+            <p className="text-sm leading-relaxed text-ink/70">
+              Ce premier chapitre se lit sans wallet. La suite et l&apos;examen
+              demandent une connexion.
+            </p>
+          )}
           <p className="rounded-2xl border border-amber/25 bg-amber/10 p-4 text-sm leading-relaxed text-ink/80">
             {chapter.encadrePratique}
           </p>

@@ -1,7 +1,15 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CheckCircle2,
+  Clock3,
+  LockKeyhole,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import type { CourseItem, DefiPlanData } from "@/lib/content-loader";
 import { translate } from "@/lib/i18n";
@@ -99,7 +107,7 @@ function LessonMarkdown({
       elements.push(
         <h3
           key={keyCounter++}
-          className="font-display pt-8 text-2xl font-semibold"
+          className="border-b border-sage/20 pb-3 pt-8 font-display text-xl font-semibold text-ink sm:text-2xl"
         >
           {renderInlineText(line.slice(3), activeLanguage)}
         </h3>
@@ -132,10 +140,10 @@ function LessonMarkdown({
             className="overflow-x-auto rounded-2xl border border-stone"
           >
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="border-b border-stone bg-stone/60">
+              <thead className="border-b border-sage/20 bg-sage/10">
                 <tr>
                   {header.map((cell, ci) => (
-                    <th key={ci} className="px-4 py-3 font-semibold">
+                    <th key={ci} className="px-4 py-3 font-semibold text-ink">
                       {renderInlineText(cell, activeLanguage)}
                     </th>
                   ))}
@@ -145,7 +153,7 @@ function LessonMarkdown({
                 {bodyRows.map((row, ri) => (
                   <tr key={ri}>
                     {row.map((cell, ci) => (
-                      <td key={ci} className="px-4 py-3">
+                      <td key={ci} className="px-4 py-3 text-ink/75">
                         {renderInlineText(cell, activeLanguage)}
                       </td>
                     ))}
@@ -169,7 +177,7 @@ function LessonMarkdown({
       elements.push(
         <ul
           key={keyCounter++}
-          className="list-disc space-y-2 pl-5"
+          className="list-disc space-y-2 pl-5 leading-relaxed marker:text-sage-deep"
         >
           {items.map((item, idx) => (
             <li key={idx}>{renderInlineText(item, activeLanguage)}</li>
@@ -189,7 +197,7 @@ function LessonMarkdown({
       elements.push(
         <ol
           key={keyCounter++}
-          className="list-decimal space-y-2 pl-5"
+          className="list-decimal space-y-2 pl-5 leading-relaxed marker:text-sage-deep"
         >
           {items.map((item, idx) => (
             <li key={idx}>{renderInlineText(item, activeLanguage)}</li>
@@ -203,7 +211,7 @@ function LessonMarkdown({
     elements.push(
       <p
         key={keyCounter++}
-        className="leading-relaxed"
+        className="leading-8 text-ink/80"
       >
         {renderInlineText(line, activeLanguage)}
       </p>
@@ -223,6 +231,7 @@ export function DefiCourseViewer({
 }) {
   const { connected } = useWallet();
   const { openWallet } = useWalletUi();
+  const router = useRouter();
   const index = Math.max(
     0,
     plan.modules_rediges.findIndex((module) => module.id === initialModuleId)
@@ -236,76 +245,191 @@ export function DefiCourseViewer({
   if (!currentModule) return null;
 
   return (
-    <article className="mx-auto max-w-[680px] pb-16">
-      <h1>{currentModule.titre}</h1>
-      <p className="mt-3 text-[15px]">
-        {preview
-          ? `Lecture d'environ ${readingMinutes(currentModule.mots)} minutes. Cette première leçon se lit sans wallet. La suite demande une connexion.`
-          : `Lecture d'environ ${readingMinutes(currentModule.mots)} minutes.`}
-      </p>
-      <div className="mt-8">
-        <Callout>
-          Ce contenu est éducatif. Ce n&apos;est pas un conseil en investissement.
-        </Callout>
-      </div>
-      <div className="mt-10 space-y-4">
-        <LessonMarkdown content={currentModule.contenu} />
-      </div>
-      <section className="mt-14 border-t border-stone pt-8">
-        <h2 className="font-display text-2xl font-semibold">Aller plus loin</h2>
-        <div className="mt-4 divide-y divide-stone rounded-2xl border border-stone">
-          {currentModule.cours.map((cours) => {
-            const meta = coursesById[cours.id];
-            const langue = meta?.langues?.includes("fr") ? "en français" : "en anglais";
-            const prix =
-              meta?.gratuit === true || meta?.gratuit === "gratuit"
-                ? "gratuit"
-                : meta
-                  ? "voir l'offre"
-                  : "cours externe";
-            return (
-              <a
-                key={cours.id}
-                href={cours.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between gap-4 px-4 py-4"
-              >
-                <span>
-                  <span className="block font-medium">{cours.titre}</span>
-                  <span className="text-[15px]">
-                    {meta?.plateforme ?? "Catalogue"} · {langue} · {prix}
-                  </span>
-                </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
-              </a>
-            );
-          })}
+    <div className="pb-16">
+      <header className="rounded-[2rem] border border-sage/30 bg-gradient-to-br from-sage/20 via-paper to-amber/15 p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/70 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden />
+              Formation DeFi · Leçon {visibleIndex + 1} sur {plan.modules_rediges.length}
+            </p>
+            <h1 className="mt-5 max-w-[22ch] text-3xl sm:text-4xl">
+              {currentModule.titre}
+            </h1>
+            <p className="mt-4 max-w-[65ch] text-[15px] leading-relaxed text-ink/70 sm:text-base">
+              {preview
+                ? "Cette première leçon se lit sans wallet. Connectez-vous pour poursuivre le parcours."
+                : "Poursuivez votre parcours de formation à votre rythme."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium text-ink">
+              <Clock3 className="h-4 w-4 text-sage-deep" aria-hidden />
+              Environ {readingMinutes(currentModule.mots)} min
+            </span>
+            <span className="rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium text-ink">
+              {currentModule.mots} mots
+            </span>
+          </div>
         </div>
-        <p className="mt-3 text-[15px]">
-          Ces cours s&apos;ouvrent ailleurs. La plateforme ne les héberge pas.
-        </p>
-      </section>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-between">
-        {previous ? (
-          <ButtonLink href={`/lecons/${previous.id}`} variant="secondary">
-            Leçon précédente
-          </ButtonLink>
-        ) : (
-          <span />
-        )}
-        {preview ? (
-          <Button onClick={openWallet}>Continuer avec un wallet</Button>
-        ) : next ? (
-          <ButtonLink href={`/lecons/${next.id}`} variant="secondary">
-            Leçon suivante
-          </ButtonLink>
-        ) : (
-          <ButtonLink href="/livre" variant="secondary">
-            Revenir au livre
-          </ButtonLink>
-        )}
+      </header>
+
+      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <article className="min-w-0 rounded-[2rem] border border-stone bg-white/90 p-6 shadow-[0_12px_36px_rgba(16,26,20,0.05)] sm:p-8 lg:p-10">
+          <div className="rounded-2xl border border-amber/25 bg-amber/10 p-4">
+            <Callout>
+              Ce contenu est éducatif. Ce n&apos;est pas un conseil en investissement.
+            </Callout>
+          </div>
+          <div className="mt-8 space-y-5 text-ink/85">
+            <LessonMarkdown content={currentModule.contenu} />
+          </div>
+
+          <section className="mt-12 border-t border-stone pt-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">
+                  Pour approfondir
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold">
+                  Aller plus loin
+                </h2>
+              </div>
+              <p className="text-sm text-ink/60">
+                Ressources externes sélectionnées
+              </p>
+            </div>
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
+              {currentModule.cours.map((cours) => {
+                const meta = coursesById[cours.id];
+                const langue = meta?.langues?.includes("fr")
+                  ? "en français"
+                  : "en anglais";
+                const prix =
+                  meta?.gratuit === true || meta?.gratuit === "gratuit"
+                    ? "gratuit"
+                    : meta
+                      ? "voir l'offre"
+                      : "cours externe";
+                return (
+                  <a
+                    key={cours.id}
+                    href={cours.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex min-h-24 items-center justify-between gap-4 rounded-2xl border border-stone bg-paper/70 p-4 transition hover:border-sage hover:bg-sage/5"
+                  >
+                    <span>
+                      <span className="block font-semibold text-ink">
+                        {cours.titre}
+                      </span>
+                      <span className="mt-1 block text-sm text-ink/60">
+                        {meta?.plateforme ?? "Catalogue"} · {langue} · {prix}
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-ink/45 transition group-hover:text-sage-deep"
+                      aria-hidden
+                    />
+                  </a>
+                );
+              })}
+            </div>
+            <p className="mt-4 text-sm text-ink/60">
+              Ces cours s&apos;ouvrent ailleurs. La plateforme ne les héberge pas.
+            </p>
+          </section>
+
+          <div className="mt-10 flex flex-col gap-3 border-t border-stone pt-6 sm:flex-row sm:justify-between">
+            {previous ? (
+              <ButtonLink href={`/lecons/${previous.id}`} variant="secondary">
+                Leçon précédente
+              </ButtonLink>
+            ) : (
+              <span />
+            )}
+            {preview ? (
+              <Button onClick={openWallet}>Continuer avec un wallet</Button>
+            ) : next ? (
+              <ButtonLink href={`/lecons/${next.id}`} variant="secondary">
+                Leçon suivante
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/livre" variant="secondary">
+                Revenir au livre
+              </ButtonLink>
+            )}
+          </div>
+        </article>
+
+        <aside className="space-y-5 xl:sticky xl:top-28 xl:self-start">
+          <section className="rounded-2xl border border-sage/25 bg-white/85 p-5 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">
+              Dans cette formation
+            </p>
+            <h2 className="mt-2 font-display text-xl font-semibold">
+              {plan.titre}
+            </h2>
+            <ol className="mt-5 space-y-2">
+              {plan.modules_rediges.map((module, moduleIndex) => {
+                const current = moduleIndex === visibleIndex;
+                const locked = preview && moduleIndex > 0;
+                return (
+                  <li key={module.id}>
+                    <button
+                      type="button"
+                      aria-current={current ? "step" : undefined}
+                      onClick={() => {
+                        if (locked) {
+                          openWallet();
+                          return;
+                        }
+                        router.push(`/lecons/${module.id}`);
+                      }}
+                      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
+                        current
+                          ? "border-sage/40 bg-sage/15 text-ink"
+                          : "border-transparent text-ink/70 hover:border-stone hover:bg-paper"
+                      }`}
+                    >
+                      <span
+                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-semibold ${
+                          current
+                            ? "bg-sage text-ink"
+                            : "bg-paper text-ink/55"
+                        }`}
+                      >
+                        {locked ? (
+                          <LockKeyhole className="h-3.5 w-3.5" aria-hidden />
+                        ) : moduleIndex < visibleIndex ? (
+                          <CheckCircle2 className="h-4 w-4 text-sage-deep" aria-hidden />
+                        ) : (
+                          String(moduleIndex + 1).padStart(2, "0")
+                        )}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-medium text-ink/50">
+                          Leçon {moduleIndex + 1}
+                        </span>
+                        <span className="mt-0.5 block truncate text-sm font-medium">
+                          {module.titre}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <section className="rounded-2xl border border-amber/25 bg-amber/10 p-5">
+            <p className="text-sm font-semibold text-ink">À garder en tête</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink/70">
+              {plan.avertissement}
+            </p>
+          </section>
+        </aside>
       </div>
-    </article>
+    </div>
   );
 }
