@@ -68,109 +68,105 @@ export function renderCertificateSvg(
   const trainerWalletShort = escapeXml(
     shortValue(record.trainerWalletAddress, 6, 6)
   );
-  const txShort = record.txSignature
-    ? escapeXml(shortValue(record.txSignature, 10, 8))
-    : "Transaction Solana (5 $ en SOL)";
+  const txSignature = escapeXml(
+    record.txSignature || "En attente de confirmation"
+  );
 
   const qrSvg = buildQrCodeSvgGroup({
     text: verifyUrl,
     x: 974,
     y: 130,
     size: 152,
-    darkColor: "#090d1a",
+    darkColor: "#101a14",
     lightColor: "#ffffff",
   });
 
   const isRevoked = record.status === "revoked";
-  const badgeColor = isRevoked ? "#fb7185" : "#14F195";
+  const badgeColor = isRevoked ? "#8f3d3d" : "#526b48";
   const badgeLabel = isRevoked
     ? `RÉVOQUÉ LE ${(record.revokedAt ?? "").slice(0, 10)}`
     : record.type === "livre"
-      ? "EXAMEN DU LIVRE • SOLANA"
-      : "CERTIFICAT D'ÉCOLE • SOLANA";
+      ? "EXAMEN DU LIVRE · SOLANA"
+      : "CERTIFICAT D'ÉCOLE · SOLANA";
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#070b18" />
-      <stop offset="50%" stop-color="#111a34" />
-      <stop offset="100%" stop-color="#081520" />
+    <linearGradient id="paper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#fafaf7" />
     </linearGradient>
     <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#9945FF" />
-      <stop offset="100%" stop-color="#14F195" />
+      <stop offset="0%" stop-color="#8ca876" />
+      <stop offset="100%" stop-color="#f2b33d" />
     </linearGradient>
-    <radialGradient id="glow1" cx="12%" cy="15%" r="45%">
-      <stop offset="0%" stop-color="#9945FF" stop-opacity="0.25" />
-      <stop offset="100%" stop-color="#9945FF" stop-opacity="0" />
+    <radialGradient id="wash" cx="100%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#8ca876" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#8ca876" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="glow2" cx="88%" cy="88%" r="45%">
-      <stop offset="0%" stop-color="#14F195" stop-opacity="0.18" />
-      <stop offset="100%" stop-color="#14F195" stop-opacity="0" />
+    <radialGradient id="warm-wash" cx="0%" cy="100%" r="55%">
+      <stop offset="0%" stop-color="#f2b33d" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#f2b33d" stop-opacity="0" />
     </radialGradient>
   </defs>
 
-  <rect width="1200" height="630" fill="url(#bg)" />
-  <rect width="1200" height="630" fill="url(#glow1)" />
-  <rect width="1200" height="630" fill="url(#glow2)" />
+  <rect width="1200" height="630" fill="url(#paper)" />
+  <rect width="1200" height="630" fill="url(#wash)" />
+  <rect width="1200" height="630" fill="url(#warm-wash)" />
 
-  <!-- Cadres -->
-  <rect x="24" y="24" width="1152" height="582" rx="22" fill="none" stroke="url(#accent)" stroke-width="2.5" opacity="0.88" />
-  <rect x="38" y="38" width="1124" height="554" rx="16" fill="none" stroke="#94a3b8" stroke-opacity="0.18" stroke-width="1" />
+  <rect x="24" y="24" width="1152" height="582" rx="24" fill="none" stroke="#e7e7e0" stroke-width="1.5" />
+  <path d="M48 54h160" stroke="url(#accent)" stroke-width="5" stroke-linecap="round" />
 
-  <!-- Bandeau supérieur -->
-  <rect x="64" y="62" width="320" height="34" rx="17" fill="${badgeColor}" fill-opacity="0.14" stroke="${badgeColor}" stroke-opacity="0.45" />
-  <circle cx="84" cy="79" r="5" fill="${badgeColor}" />
-  <text x="98" y="84" fill="${badgeColor}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="0.8">${escapeXml(badgeLabel)}</text>
+  <rect x="64" y="68" width="360" height="34" rx="17" fill="${badgeColor}" fill-opacity="0.1" />
+  <circle cx="84" cy="85" r="5" fill="${badgeColor}" />
+  <text x="98" y="90" fill="${badgeColor}" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="0.7">${escapeXml(badgeLabel)}</text>
 
-  <text x="1132" y="84" text-anchor="end" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">${id}</text>
+  <text x="1136" y="90" text-anchor="end" fill="#101a14" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700">${id}</text>
 
-  <!-- Zone principale gauche -->
-  <text x="64" y="140" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" letter-spacing="2.8">${title}</text>
-  <text x="64" y="192" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="800">${learner}</text>
-  <rect x="64" y="210" width="210" height="4" rx="2" fill="url(#accent)" />
+  <text x="64" y="145" fill="#526b48" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="2">${title}</text>
+  <text x="64" y="196" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="800">${learner}</text>
+  <rect x="64" y="211" width="180" height="4" rx="2" fill="url(#accent)" />
 
-  <text x="64" y="250" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">INTITULÉ</text>
-  <text x="64" y="278" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">${course}</text>
+  <text x="64" y="251" fill="#7e976a" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">INTITULÉ</text>
+  <text x="64" y="281" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="23" font-weight="700">${course}</text>
 
-  <!-- Organisme / Dates / Score -->
-  <text x="64" y="324" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">ORGANISME</text>
-  <text x="64" y="348" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600">${org}</text>
+  <text x="64" y="327" fill="#7e976a" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">ORGANISME</text>
+  <text x="64" y="351" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">${org}</text>
 
-  <text x="410" y="324" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">DATE(S)</text>
-  <text x="410" y="348" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600">${dateLabel}</text>
+  <text x="410" y="327" fill="#7e976a" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">DATE(S)</text>
+  <text x="410" y="351" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">${dateLabel}</text>
 
   ${
     scoreBadge
-      ? `<rect x="740" y="308" width="166" height="50" rx="12" fill="#14F195" fill-opacity="0.14" stroke="#14F195" stroke-opacity="0.45" />
-  <text x="823" y="328" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1">SCORE EXAMEN</text>
-  <text x="823" y="349" text-anchor="middle" fill="#14F195" font-family="ui-monospace, monospace" font-size="18" font-weight="800">${escapeXml(scoreBadge)}</text>`
+      ? `<rect x="740" y="306" width="166" height="52" rx="13" fill="#8ca876" fill-opacity="0.16" />
+  <text x="823" y="327" text-anchor="middle" fill="#526b48" font-family="system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="1">SCORE EXAMEN</text>
+  <text x="823" y="349" text-anchor="middle" fill="#101a14" font-family="ui-monospace, monospace" font-size="18" font-weight="800">${escapeXml(scoreBadge)}</text>`
       : ""
   }
 
-  <!-- QR Code de vérification -->
+  <rect x="966" y="124" width="170" height="204" rx="18" fill="#ffffff" stroke="#e7e7e0" />
   ${qrSvg}
-  <text x="1050" y="303" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">VÉRIFIER SUR /verifier</text>
-  <text x="1050" y="320" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">${id}</text>
+  <text x="1051" y="298" text-anchor="middle" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">SCANNER POUR VÉRIFIER</text>
+  <text x="1051" y="316" text-anchor="middle" fill="#526b48" font-family="system-ui, -apple-system, sans-serif" font-size="10">Certificat public · Solana</text>
 
-  <!-- Double signature numérique -->
-  <rect x="64" y="388" width="520" height="128" rx="14" fill="#0f172a" fill-opacity="0.82" stroke="#334155" stroke-width="1" />
-  <text x="88" y="416" fill="#9945FF" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4">SIGNATURE FORMATEUR</text>
-  <text x="88" y="444" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">${trainer}</text>
-  <text x="88" y="470" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">Wallet : ${trainerWalletShort}</text>
-  <text x="88" y="494" fill="#14F195" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Ed25519 : ${trainerSigShort}</text>
+  <rect x="64" y="380" width="520" height="126" rx="16" fill="#ffffff" stroke="#e7e7e0" />
+  <rect x="64" y="380" width="5" height="126" rx="2.5" fill="#8ca876" />
+  <text x="88" y="408" fill="#526b48" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">SIGNATURE FORMATEUR</text>
+  <text x="88" y="436" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">${trainer}</text>
+  <text x="88" y="462" fill="#596258" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Wallet : ${trainerWalletShort}</text>
+  <text x="88" y="486" fill="#526b48" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Ed25519 : ${trainerSigShort}</text>
 
-  <rect x="612" y="388" width="520" height="128" rx="14" fill="#0f172a" fill-opacity="0.82" stroke="#334155" stroke-width="1" />
-  <text x="636" y="416" fill="#14F195" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4">SIGNATURE APPRENANT</text>
-  <text x="636" y="444" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">${learner}</text>
-  <text x="636" y="470" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">Wallet : ${learnerWalletShort}</text>
-  <text x="636" y="494" fill="#14F195" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Ed25519 : ${learnerSigShort}</text>
+  <rect x="612" y="380" width="524" height="126" rx="16" fill="#ffffff" stroke="#e7e7e0" />
+  <rect x="612" y="380" width="5" height="126" rx="2.5" fill="#f2b33d" />
+  <text x="636" y="408" fill="#7b5b13" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">SIGNATURE APPRENANT</text>
+  <text x="636" y="436" fill="#101a14" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">${learner}</text>
+  <text x="636" y="462" fill="#596258" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Wallet : ${learnerWalletShort}</text>
+  <text x="636" y="486" fill="#526b48" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Ed25519 : ${learnerSigShort}</text>
 
-  <!-- Pied de page -->
-  <text x="64" y="554" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Solana Tx : ${txShort}</text>
-  <text x="64" y="575" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12">Attestation privée vérifiable on-chain (ce n&apos;est pas un diplôme d&apos;État) • Metaplex Core Soulbound</text>
-  <text x="1132" y="575" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Vérification : ${escapeXml(truncateText(verifyUrl, 48))}</text>
+  <rect x="64" y="520" width="1072" height="68" rx="14" fill="#101a14" />
+  <text x="84" y="543" fill="#b9c9ae" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2">IDENTIFIANT DE TRANSACTION · SOLANA DEVNET</text>
+  <text x="84" y="566" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">${txSignature}</text>
+  <text x="64" y="600" fill="#596258" font-family="system-ui, -apple-system, sans-serif" font-size="10">Attestation éducative vérifiable sur Solana · Ceci n'est pas un diplôme d'État.</text>
 
   ${
     isRevoked

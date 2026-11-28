@@ -4,13 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   CheckCircle2,
+  FileDown,
   Loader2,
   Search,
   ShieldCheck,
 } from "lucide-react";
+import Image from "next/image";
 import { partialPersonName, shortenAddress } from "@/lib/format";
 import { translate } from "@/lib/i18n";
-import type { PublicCertificateDto } from "@/lib/certificate-pdf";
+import {
+  openPrintableCertificatePdf,
+  type PublicCertificateDto,
+} from "@/lib/certificate-pdf";
 import { useAppPreferences } from "./AppPreferences";
 import { Badge } from "./ui/Badge";
 import { Button } from "./ui/Button";
@@ -208,64 +213,89 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
             </div>
           )}
           {certificate && (
-            <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-stone bg-paper/70 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
-                  Nom
-                </dt>
-                <dd className="mt-1 font-medium text-ink">
-                  {partialPersonName(certificate.learnerName)}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-stone bg-paper/70 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
-                  Date
-                </dt>
-                <dd className="mt-1 font-medium text-ink">{certificate.dateLabel}</dd>
-              </div>
-              <div className="rounded-xl border border-stone bg-paper/70 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
-                  Intitulé
-                </dt>
-                <dd className="mt-1 font-medium text-ink">{certificate.courseName}</dd>
-              </div>
-              <div className="rounded-xl border border-stone bg-paper/70 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
-                  Organisme
-                </dt>
-                <dd className="mt-1 font-medium text-ink">
-                  {certificate.organizationName}
-                </dd>
-              </div>
-              {typeof certificate.score === "number" && (
+            <>
+              <dl className="mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-stone bg-paper/70 p-4">
                   <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
-                    Score
+                    Nom
                   </dt>
                   <dd className="mt-1 font-medium text-ink">
-                    {certificate.score} sur {certificate.totalQuestions ?? 30}
+                    {partialPersonName(certificate.learnerName)}
                   </dd>
                 </div>
-              )}
-              {certificate.txSignature && (
-                <div className="rounded-xl border border-stone bg-paper/70 p-4 sm:col-span-2">
+                <div className="rounded-xl border border-stone bg-paper/70 p-4">
                   <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
-                    Transaction Solana
+                    Date
                   </dt>
-                  <dd className="mt-1">
-                    <a
-                      href={`https://explorer.solana.com/tx/${certificate.txSignature}?cluster=devnet`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 break-all font-mono text-sm text-sage-deep underline-offset-4 hover:underline"
-                    >
-                      {shortenAddress(certificate.txSignature, 8, 8)}
-                      <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
-                    </a>
+                  <dd className="mt-1 font-medium text-ink">{certificate.dateLabel}</dd>
+                </div>
+                <div className="rounded-xl border border-stone bg-paper/70 p-4">
+                  <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
+                    Intitulé
+                  </dt>
+                  <dd className="mt-1 font-medium text-ink">{certificate.courseName}</dd>
+                </div>
+                <div className="rounded-xl border border-stone bg-paper/70 p-4">
+                  <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
+                    Organisme
+                  </dt>
+                  <dd className="mt-1 font-medium text-ink">
+                    {certificate.organizationName}
                   </dd>
                 </div>
-              )}
-            </dl>
+                {typeof certificate.score === "number" && (
+                  <div className="rounded-xl border border-stone bg-paper/70 p-4">
+                    <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
+                      Score
+                    </dt>
+                    <dd className="mt-1 font-medium text-ink">
+                      {certificate.score} sur {certificate.totalQuestions ?? 30}
+                    </dd>
+                  </div>
+                )}
+                {certificate.txSignature && (
+                  <div className="rounded-xl border border-stone bg-paper/70 p-4 sm:col-span-2">
+                    <dt className="text-xs font-medium uppercase tracking-wide text-ink/50">
+                      Transaction Solana
+                    </dt>
+                    <dd className="mt-1">
+                      <a
+                        href={`https://explorer.solana.com/tx/${certificate.txSignature}?cluster=devnet`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 break-all font-mono text-sm text-sage-deep underline-offset-4 hover:underline"
+                      >
+                        {shortenAddress(certificate.txSignature, 8, 8)}
+                        <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+                      </a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <div className="mt-5 overflow-hidden rounded-2xl border border-stone bg-paper">
+                <Image
+                  src={`/api/certificates/${encodeURIComponent(certificate.id)}/image`}
+                  alt={`Certificat ${certificate.documentTitle}`}
+                  width={1200}
+                  height={630}
+                  unoptimized
+                  className="h-auto w-full"
+                />
+              </div>
+              <Button
+                type="button"
+                className="mt-4 w-full gap-2"
+                onClick={() =>
+                  openPrintableCertificatePdf(
+                    certificate,
+                    result.verification.verifyUrl
+                  )
+                }
+              >
+                <FileDown className="h-4 w-4" aria-hidden />
+                Télécharger ou imprimer le certificat
+              </Button>
+            </>
           )}
         </div>
       </div>
