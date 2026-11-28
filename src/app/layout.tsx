@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import "@fontsource/manrope/600.css";
-import "@fontsource/manrope/700.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "./globals.css";
 import { SolanaWalletProvider } from "@/components/SolanaWalletProvider";
 import { AppShell } from "@/components/AppShell";
+import { AppPreferencesProvider } from "@/components/AppPreferences";
 
 export const metadata: Metadata = {
   title: "3W Plateforme Édu — Orientation Web3, 3W UN BITCOIN & Certificats Solana",
@@ -21,9 +17,11 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className="antialiased">
-        <SolanaWalletProvider>
-          <AppShell>{children}</AppShell>
-        </SolanaWalletProvider>
+        <AppPreferencesProvider>
+          <SolanaWalletProvider>
+            <AppShell>{children}</AppShell>
+          </SolanaWalletProvider>
+        </AppPreferencesProvider>
       </body>
     </html>
   );

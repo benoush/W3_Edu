@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {mode === "book" ? (
           children
         ) : (
-          <div className="mx-auto w-full max-w-[1120px] px-5 md:px-8 lg:px-12">
+          <div className="mx-auto w-full max-w-[1440px] px-5 md:px-8 lg:px-12">
             {children}
           </div>
         )}

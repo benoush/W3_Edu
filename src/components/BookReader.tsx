@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronDown } from "lucide-react";
 import type { CourseCatalogueData } from "@/lib/content-loader";
 import { BOOK_CHAPTERS } from "@/lib/book-content";
 import { usePlatform } from "./SolanaWalletProvider";
@@ -58,20 +58,25 @@ export function BookReader({
   const unread = BOOK_CHAPTERS.filter((item) => !readChapters.includes(item.id));
 
   return (
-    <div className="book-readonly-protected min-h-screen">
-      <div className="no-print sticky top-0 z-40 border-b border-stone bg-paper px-5 py-4 md:px-8">
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
-          <Link href="/" className="text-[15px] underline-offset-4 hover:underline">
+    <div className="book-readonly-protected min-h-screen bg-gradient-to-b from-sage/10 via-paper to-amber/10">
+      <div className="no-print sticky top-0 z-40 border-b border-sage/20 bg-paper/90 px-4 py-3 shadow-[0_4px_16px_rgba(16,26,20,0.04)] backdrop-blur-md sm:px-5 md:px-8">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+          <Link
+            href="/"
+            aria-label="Retour à l'accueil"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-ink px-3.5 text-sm font-medium text-paper shadow-sm transition hover:bg-sage hover:text-ink sm:px-4"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
             Retour
           </Link>
-          <p className="truncate font-display text-lg font-semibold tracking-normal">
+          <p className="truncate text-center font-display text-sm font-semibold tracking-normal sm:text-base">
             {bookMeta.titre}
           </p>
-          <p className="shrink-0 text-[15px]">
+          <p className="shrink-0 rounded-full bg-sage/15 px-3 py-1.5 text-xs font-semibold text-ink sm:text-sm">
             {activeIndex + 1} sur {total}
           </p>
         </div>
-        <div className="mx-auto mt-3 max-w-[1120px]">
+        <div className="mx-auto mt-3 max-w-[1440px] rounded-xl border border-stone/70 bg-white/70 px-3 py-2">
           <ProgressBar
             value={readChapters.length}
             max={total}
@@ -80,18 +85,28 @@ export function BookReader({
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-[1120px] gap-10 px-5 py-8 lg:grid-cols-[200px_minmax(0,65ch)_240px] lg:items-start lg:px-8">
+      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 sm:gap-8 sm:px-5 sm:py-8 lg:grid-cols-[220px_minmax(0,1fr)_280px] lg:items-start lg:gap-8 lg:px-8">
         <aside className="no-print lg:sticky lg:top-28">
           <button
             type="button"
-            className="flex w-full items-center justify-between lg:hidden"
+            className="flex w-full items-center justify-between rounded-xl border border-stone bg-white/80 px-4 py-3 text-sm font-semibold shadow-sm lg:hidden"
             onClick={() => setTocOpen((open) => !open)}
             aria-expanded={tocOpen}
           >
             Sommaire
-            <ChevronDown className={`h-4 w-4 ${tocOpen ? "rotate-180" : ""}`} />
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${tocOpen ? "rotate-180" : ""}`}
+            />
           </button>
-          <nav aria-label="Sommaire" className={tocOpen ? "mt-3" : "mt-3 hidden lg:block"}>
+          <nav
+            aria-label="Sommaire"
+            className={`mt-3 rounded-2xl border border-stone bg-white/75 p-2 shadow-sm ${
+              tocOpen ? "" : "hidden lg:block"
+            }`}
+          >
+            <p className="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/50">
+              Dans ce livre
+            </p>
             <ol className="space-y-1">
               {BOOK_CHAPTERS.map((item, index) => {
                 const done = readChapters.includes(item.id);
@@ -109,12 +124,14 @@ export function BookReader({
                         setActiveIndex(index);
                         setTocOpen(false);
                       }}
-                      className={`flex w-full items-baseline justify-between gap-3 rounded-xl px-3 py-2 text-left text-[15px] ${
-                        current ? "bg-stone" : ""
-                      }`}
+                      className={`flex w-full items-baseline justify-between gap-3 rounded-xl border-l-2 px-3 py-2 text-left text-sm transition ${
+                        current
+                          ? "border-sage-deep bg-sage/15 font-semibold text-ink"
+                          : "border-transparent text-ink/70 hover:bg-paper hover:text-ink"
+                        }`}
                     >
                       <span>{item.chapitres}</span>
-                      <span className="shrink-0 text-[13px] text-ink/70">
+                      <span className="shrink-0 text-xs font-medium text-sage-deep">
                         {done ? "Lu" : ""}
                       </span>
                     </button>
@@ -125,14 +142,23 @@ export function BookReader({
           </nav>
         </aside>
 
-        <article
-          className="min-w-0"
-        >
-          <h1 className="text-balance">{chapter.titre}</h1>
-          <p className="mt-8 max-w-[65ch]">{chapter.resume}</p>
-          <div className="mt-10 space-y-6">
+        <article className="min-w-0 rounded-[1.75rem] border border-stone bg-white/90 px-5 py-7 shadow-[0_12px_36px_rgba(16,26,20,0.05)] sm:px-8 sm:py-10">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-sage/15 px-3 py-1.5 text-xs font-semibold text-sage-deep">
+            <BookOpen className="h-3.5 w-3.5" aria-hidden />
+            Chapitre {activeIndex + 1}
+          </p>
+          <h1 className="max-w-[20ch] text-balance text-3xl sm:text-4xl">
+            {chapter.titre}
+          </h1>
+          <p className="mt-7 max-w-[72ch] rounded-r-2xl border-l-4 border-sage bg-sage/10 px-5 py-4 text-base leading-relaxed text-ink/80 sm:text-lg">
+            {chapter.resume}
+          </p>
+          <div className="mt-8 space-y-4 sm:mt-10 sm:space-y-5">
             {chapter.pointsCles.map((point) => (
-              <p key={point} className="max-w-[65ch]">
+              <p
+                key={point}
+                className="max-w-[72ch] rounded-r-xl border-l-2 border-amber/70 bg-paper/80 px-4 py-4 leading-8 text-ink/85 sm:px-5"
+              >
                 {point}
               </p>
             ))}
@@ -145,6 +171,7 @@ export function BookReader({
                 variant="text"
                 onClick={() => setActiveIndex((index) => index - 1)}
               >
+                <ArrowLeft className="h-4 w-4" aria-hidden />
                 Chapitre précédent
               </Button>
             ) : (
@@ -156,15 +183,20 @@ export function BookReader({
               !atEnd && (
                 <Button onClick={() => setActiveIndex((index) => index + 1)}>
                   Chapitre suivant
+                  <ArrowRight className="h-4 w-4" aria-hidden />
                 </Button>
               )
             )}
           </div>
 
           {atEnd && (
-            <div className="no-print mt-10 rounded-2xl border border-stone p-6">
+            <div className="no-print mt-10 rounded-2xl border border-sage/30 bg-gradient-to-br from-sage/10 to-amber/10 p-6">
               {isBookCompleted ? (
                 <>
+                  <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-sage-deep">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden />
+                    Lecture terminée
+                  </p>
                   <p>
                     Les sept blocs sont lus. L&apos;examen compte 30 questions.
                     28 bonnes réponses ouvrent le certificat.
@@ -202,29 +234,48 @@ export function BookReader({
           )}
         </article>
 
-        <aside className="border-t border-stone pt-6 lg:sticky lg:top-28 lg:border-t-0 lg:pt-0">
-          <p className="font-display text-xl font-semibold tracking-normal">
-            {chapter.chapitres}
-          </p>
-          <p className="mt-2 text-[15px]">
+        <aside className="space-y-5 rounded-2xl border border-stone bg-white/80 p-5 shadow-sm lg:sticky lg:top-28">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/50">
+              Dans le livre
+            </p>
+            <p className="mt-1 font-display text-xl font-semibold tracking-normal">
+              {chapter.chapitres}
+            </p>
+          </div>
+          <p
+            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+              preview
+                ? "bg-amber/20 text-ink"
+                : read
+                  ? "bg-sage/20 text-sage-deep"
+                  : "bg-paper text-ink/60"
+            }`}
+          >
             {preview
-              ? "Ce premier chapitre se lit sans wallet. La suite et l'examen demandent une connexion."
+              ? "Aperçu sans wallet"
               : read
                 ? "Chapitre lu"
                 : "Pas encore lu"}
           </p>
-          <p className="mt-8 rounded-2xl border border-stone bg-paper p-4 text-[15px]">
+          {preview && (
+            <p className="text-sm leading-relaxed text-ink/70">
+              Ce premier chapitre se lit sans wallet. La suite et l&apos;examen
+              demandent une connexion.
+            </p>
+          )}
+          <p className="rounded-2xl border border-amber/25 bg-amber/10 p-4 text-sm leading-relaxed text-ink/80">
             {chapter.encadrePratique}
           </p>
           <h2 className="mt-8 font-display text-lg font-semibold tracking-normal">
             Renvois
           </h2>
-          <ul className="mt-3 space-y-2 text-[15px]">
+          <ul className="space-y-2 text-sm">
             {(RENVOIS[chapter.id] ?? []).map((item) => (
               <li key={item.label}>
                 <button
                   type="button"
-                  className="text-left underline-offset-4 hover:underline"
+                  className="text-left text-sage-deep underline-offset-4 hover:text-ink hover:underline"
                   onClick={() => {
                     if (preview) {
                       openWallet();
@@ -239,14 +290,14 @@ export function BookReader({
             ))}
             {chapter.id === "ch-8" && (
               <li>
-                <Link href="/lecons" className="underline-offset-4 hover:underline">
+                <Link href="/lecons" className="text-sage-deep underline-offset-4 hover:text-ink hover:underline">
                   Cinq leçons de finance décentralisée
                 </Link>
               </li>
             )}
             {chapter.id === "ch-9" && (
               <li>
-                <Link href="/verifier" className="underline-offset-4 hover:underline">
+                <Link href="/verifier" className="text-sage-deep underline-offset-4 hover:text-ink hover:underline">
                   Vérifier un certificat
                 </Link>
               </li>

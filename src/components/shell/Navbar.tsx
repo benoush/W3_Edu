@@ -66,7 +66,7 @@ export function Navbar({
         className={`no-print fixed top-4 left-1/2 z-50 flex h-16 -translate-x-1/2 items-center border border-stone bg-paper/85 px-2 shadow-[0_4px_16px_rgba(16,26,20,0.06)] backdrop-blur-[12px] transition-[width,max-width] duration-200 ${
           compact && mode === "full"
             ? "w-[min(420px,calc(100%-32px))] rounded-full"
-            : "w-[min(1040px,calc(100%-32px))] rounded-full"
+            : "w-[min(1280px,calc(100%-32px))] rounded-full"
         }`}
       >
         <Link

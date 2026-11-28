@@ -91,6 +91,7 @@ textarea::placeholder {
     transform: translateY(10px);
     filter: blur(6px);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -107,6 +108,7 @@ textarea::placeholder {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *:not(.allow-motion),
   *:not(.allow-motion)::before,
   *:not(.allow-motion)::after {
@@ -117,10 +119,12 @@ textarea::placeholder {
 }
 
 @media print {
+
   .no-print,
   .book-readonly-protected {
     display: none !important;
   }
+
   body {
     background: #ffffff !important;
   }

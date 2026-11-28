@@ -29,6 +29,8 @@ import {
   type OrientationAnswers,
 } from "@/lib/orientation-engine";
 import { WalletConnectGate } from "./WalletConnectGate";
+import { useAppPreferences } from "./AppPreferences";
+import { translate } from "@/lib/i18n";
 
 interface OrientationQuizProps {
   quiz: OrientationQuizData;
@@ -59,6 +61,8 @@ const TAG_LABELS: Record<string, string> = {
 };
 
 export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
+  const { language } = useAppPreferences();
+  const t = (text: string) => translate(text, language);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<OrientationAnswers>(INITIAL_ANSWERS);
   const [submitted, setSubmitted] = useState(false);
@@ -123,14 +127,17 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
 
   const customAiPrompt = useMemo(() => {
     if (!result) return "";
-    const firstJob = result.topJobs[0]?.job.nom ?? "mon métier Web3";
+    const firstJob = t(result.topJobs[0]?.job.nom ?? "mon métier Web3");
     const skills =
-      answers.q9.trim() || `mon expérience en ${result.familyName}`;
-    return catalogue.aide_ia.demande_type
+      answers.q9.trim() ||
+      (language === "en"
+        ? `my experience in ${t(result.familyName)}`
+        : `mon expérience en ${result.familyName}`);
+    return t(catalogue.aide_ia.demande_type)
       .replace("[nom]", firstJob)
       .replace("[Q9]", skills)
-      .replace("[sujet]", selectedAiTopic);
-  }, [result, answers.q9, catalogue.aide_ia.demande_type, selectedAiTopic]);
+      .replace("[sujet]", t(selectedAiTopic));
+  }, [result, answers.q9, catalogue.aide_ia.demande_type, selectedAiTopic, language]);
 
   const copyPrompt = async () => {
     try {
@@ -150,20 +157,16 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs font-medium text-purple-300 bg-purple-500/10 border border-purple-500/25 px-3 py-1 rounded-full">
               <Compass className="w-3.5 h-3.5" />
-              {quiz.meta.nom} • {quiz.meta.duree_estimee_minutes} min • 90
-              métiers
+              {t(quiz.meta.nom)} • {quiz.meta.duree_estimee_minutes} {t("min")} • 90
+              {t("métiers")}
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Tu gardes ton métier. Tu le relies au Web3.
+              {t("Tu gardes ton métier. Tu le relies au Web3.")}
             </h1>
             <p className="text-sm sm:text-base text-slate-400">
-              Réponds à 10 questions pour recevoir 3 métiers Web3 adaptés à ce
-              que tu sais déjà faire, les bases dans{" "}
-              <em className="text-slate-200">3W, UN BITCOIN</em> et des cours
-              vérifiés.{" "}
-              <span className="text-slate-300">
-                Ce quiz oriente, il ne délivre pas de certificat.
-              </span>
+              {t("Réponds à 10 questions pour recevoir 3 métiers Web3 adaptés à ce que tu sais déjà faire, les bases dans")}{" "}
+              <em className="text-slate-200">3W, UN BITCOIN</em> {t("et des cours vérifiés.")}{" "}
+              <span className="text-slate-300">{t("Ce quiz oriente, il ne délivre pas de certificat.")}</span>
             </p>
           </div>
           {submitted && (
@@ -173,7 +176,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Refaire le quiz
+              {t("Refaire le quiz")}
             </button>
           )}
         </section>
@@ -185,9 +188,9 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>
-                  Question{" "}
-                  <strong className="text-white">{stepIndex + 1}</strong> sur{" "}
-                  {totalSteps}
+                  {t("Question")}{" "}
+                  <strong className="text-white">{stepIndex + 1}</strong>{" "}
+                  {t("sur")} {totalSteps}
                 </span>
                 <span>
                   {Math.round(((stepIndex + 1) / totalSteps) * 100)} %
@@ -205,17 +208,17 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
 
             <div className="space-y-2">
               <h2 className="text-xl sm:text-2xl font-bold text-white">
-                {currentQuestion.texte}
+                {t(currentQuestion.texte)}
               </h2>
               {currentQuestion.aide && (
                 <p className="text-xs sm:text-sm text-slate-400">
-                  {currentQuestion.aide}
+                  {t(currentQuestion.aide)}
                 </p>
               )}
               {currentQuestion.type === "choix_multiple" && (
                 <p className="text-xs text-emerald-300 font-medium">
                   {answers.q4.length} / {currentQuestion.max_choix ?? 3} choix
-                  sélectionné(s)
+                  {t("choix sélectionné(s)")}
                 </p>
               )}
             </div>
@@ -242,7 +245,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                         }`}
                       >
                         <span className="text-sm font-medium leading-snug">
-                          {opt.label}
+                          {t(opt.label)}
                         </span>
                         <span
                           className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
@@ -285,7 +288,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                             : "border-slate-800 bg-slate-950/60 text-slate-200 hover:border-slate-600"
                         }`}
                       >
-                        <span className="text-sm font-medium">{opt.label}</span>
+                        <span className="text-sm font-medium">{t(opt.label)}</span>
                         <span
                           className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
                             selected
@@ -311,12 +314,12 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                   onChange={(e) =>
                     setAnswers((prev) => ({ ...prev, q9: e.target.value }))
                   }
-                  placeholder="Ex. rédiger des contrats, gérer des stocks, animer une communauté, analyser des tableaux Excel..."
+                  placeholder={t("Ex. rédiger des contrats, gérer des stocks, animer une communauté, analyser des tableaux Excel...")}
                   className="w-full rounded-2xl bg-slate-950 border border-slate-700 p-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/60"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                   <span>
-                    Facultatif — sert à personnaliser ton profil et tes métiers.
+                    {t("Facultatif — sert à personnaliser ton profil et tes métiers.")}
                   </span>
                   <span>
                     {answers.q9.length} / {currentQuestion.max_caracteres ?? 500}
@@ -325,7 +328,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                 {currentQuestion.exemples && (
                   <div className="space-y-2">
                     <p className="text-xs text-slate-400">
-                      Exemples à ajouter en un clic :
+                      {t("Exemples à ajouter en un clic :")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {currentQuestion.exemples.map((ex) => (
@@ -342,7 +345,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                           }
                           className="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
                         >
-                          + {ex}
+                          + {t(ex)}
                         </button>
                       ))}
                     </div>
@@ -360,7 +363,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 disabled:opacity-40 transition cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                Précédent
+                {t("Précédent")}
               </button>
 
               <button
@@ -370,8 +373,8 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-purple-400 to-emerald-300 hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
               >
                 {stepIndex === totalSteps - 1
-                  ? "Voir mon orientation"
-                  : "Suivant"}
+                  ? t("Voir mon orientation")
+                  : t("Suivant")}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -386,26 +389,30 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-emerald-400" />
-                  1. Ton profil — {result.familyName}
+                  {t("1. Ton profil")} — {t(result.familyName)}
                 </h2>
                 <span className="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700">
-                  Objectif : {result.cta.objectifLabel}
+                  {t("Objectif :")} {t(result.cta.objectifLabel)}
                 </span>
               </div>
               <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-                {result.profileSummary}
+                {language === "en"
+                  ? answers.q9.trim()
+                    ? `Profile in ${t(result.familyName)} with practical strengths identified: “${answers.q9.trim().slice(0, 140)}${answers.q9.trim().length > 140 ? "…" : ""}”. You do not need to change careers: start with blockchain fundamentals and connect your existing skills to Web3.`
+                    : `Profile in ${t(result.familyName)}. ${t(catalogue.strategie_apprentissage.phrase_resultat)}`
+                  : result.profileSummary}
               </p>
               {result.detectedTagsFromQ9.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <span className="text-xs text-slate-400">
-                    Compétences détectées :
+                    {t("Compétences détectées :")}
                   </span>
-                  {result.detectedTagsFromQ9.map((t) => (
+                  {result.detectedTagsFromQ9.map((tagKey) => (
                     <span
-                      key={t}
+                      key={tagKey}
                       className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                     >
-                      {TAG_LABELS[t] ?? t}
+                      {t(TAG_LABELS[tagKey] ?? tagKey)}
                     </span>
                   ))}
                 </div>
@@ -417,19 +424,17 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                   <div className="space-y-1">
                     <p className="text-sm font-bold text-white flex items-center gap-2">
                       <Building2 className="w-4 h-4 text-emerald-300" />
-                      Consultation entreprise recommandée pour votre objectif
+                      {t("Consultation entreprise recommandée pour votre objectif")}
                     </p>
                     <p className="text-xs text-slate-300">
-                      Paiements internationaux, réserve opérationnelle en
-                      stablecoins et emprunt garanti en DeFi face au dossier
-                      bancaire.
+                      {t("Paiements internationaux, réserve opérationnelle en stablecoins et emprunt garanti en DeFi face au dossier bancaire.")}
                     </p>
                   </div>
                   <Link
                     href="/entreprises"
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition shrink-0"
                   >
-                    Aider mon entreprise à adopter la blockchain
+                    {t("Aider mon entreprise à adopter la blockchain")}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -440,7 +445,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
             <section className="space-y-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
                 <Briefcase className="w-5 h-5 text-purple-400" />
-                2. Tes 3 métiers recommandés
+                {t("2. Tes 3 métiers recommandés")}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {result.topJobs.map((item, idx) => (
@@ -451,22 +456,22 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/30">
-                          #{idx + 1} • Score {item.score}
+                          #{idx + 1} • {t("Score")} {item.score}
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
-                          Niveau {item.job.acces}/3
+                          {t("Niveau")} {item.job.acces}/3
                         </span>
                       </div>
                       <h3 className="text-lg font-bold text-white leading-snug">
-                        {item.job.nom}
+                        {t(item.job.nom)}
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        {item.job.resume}
+                        {t(item.job.resume)}
                       </p>
                     </div>
                     <div className="space-y-2 pt-3 border-t border-slate-800">
                       <p className="text-[11px] text-emerald-300 font-medium">
-                        {item.accessLabel}
+                        {t(item.accessLabel)}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {item.job.tags.map((tag) => (
@@ -474,7 +479,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                             key={tag}
                             className="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300"
                           >
-                            {TAG_LABELS[tag] ?? tag}
+                            {t(TAG_LABELS[tag] ?? tag)}
                           </span>
                         ))}
                       </div>
@@ -487,15 +492,15 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                 <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1.5">
                     <span className="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-bold">
-                      Métier surprise (hors famille {result.familyName})
+                      {t("Métier surprise (hors famille")} {t(result.familyName)})
                     </span>
                     <h3 className="text-lg font-bold text-white">
-                      {result.surpriseJob.job.nom}
+                      {t(result.surpriseJob.job.nom)}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-200">
-                      {result.surpriseJob.job.resume} —{" "}
+                      {t(result.surpriseJob.job.resume)} —{" "}
                       <span className="text-amber-200">
-                        {result.surpriseJob.accessLabel}
+                        {t(result.surpriseJob.accessLabel)}
                       </span>
                     </p>
                   </div>
@@ -507,8 +512,8 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
 
               {result.showDesignNote && (
                 <div className="rounded-2xl border border-sky-500/35 bg-sky-500/10 p-4 text-xs sm:text-sm text-sky-100">
-                  <strong>Note design :</strong>{" "}
-                  {catalogue.strategie_apprentissage.exemple_design.message}
+                  <strong>{t("Note design :")}</strong>{" "}
+                  {t(catalogue.strategie_apprentissage.exemple_design.message)}
                 </div>
               )}
             </section>
@@ -517,21 +522,21 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
             <section className="space-y-5">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-emerald-400" />
-                3. Ton parcours d&apos;apprentissage
+                {t("3. Ton parcours d'apprentissage")}
               </h2>
 
               {/* Étape A : Livre 3W, UN BITCOIN en lecture seule */}
               <div className="rounded-2xl border border-emerald-500/35 bg-slate-900/80 p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div className="space-y-2 max-w-2xl">
                   <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-bold">
-                    Étape 1 • Les bases en français (lecture seule)
+                    {t("Étape 1 • Les bases en français (lecture seule)")}
                   </span>
                   <h3 className="text-lg font-bold text-white">
-                    {catalogue.livre_3w_un_bitcoin.titre} —{" "}
-                    {catalogue.livre_3w_un_bitcoin.sous_titre}
+                    {t(catalogue.livre_3w_un_bitcoin.titre)} —{" "}
+                    {t(catalogue.livre_3w_un_bitcoin.sous_titre)}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    {catalogue.livre_3w_un_bitcoin.role}
+                    {t(catalogue.livre_3w_un_bitcoin.role)}
                   </p>
                 </div>
                 <Link
@@ -546,8 +551,8 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
               {/* Étape B : Cours socles */}
               <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-3">
                 <h3 className="text-sm font-bold text-white">
-                  Cours socles recommandés pour ta langue (
-                  {result.frenchOnly ? "Français uniquement" : "FR + EN"})
+                  {t("Cours socles recommandés pour ta langue")} (
+                  {result.frenchOnly ? t("Français uniquement") : "FR + EN"})
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {result.socleCourses.map((course) => (
@@ -560,7 +565,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-sm font-semibold text-white">
-                          {course.titre}
+                          {t(course.titre)}
                         </span>
                         <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                       </div>
@@ -571,7 +576,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                           : ""}
                       </p>
                       <p className="text-xs text-slate-400 leading-relaxed">
-                        {course.pourquoi}
+                        {t(course.pourquoi)}
                       </p>
                     </a>
                   ))}
@@ -592,7 +597,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-sm sm:text-base font-bold text-white">
-                          Cours ciblés pour : {item.job.nom}
+                          {t("Cours ciblés pour :")} {t(item.job.nom)}
                         </h3>
                         {item.deepDiveCourses.length > 0 && (
                           <button
@@ -606,8 +611,8 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                             className="text-xs font-semibold text-purple-300 hover:text-purple-200 underline cursor-pointer"
                           >
                             {showDeep
-                              ? "Masquer les parcours longs"
-                              : `Pour aller plus loin (${item.deepDiveCourses.length})`}
+                              ? t("Masquer les parcours longs")
+                              : `${t("Pour aller plus loin")} (${item.deepDiveCourses.length})`}
                           </button>
                         )}
                       </div>
@@ -633,7 +638,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                                 >
                                   <div className="flex items-start justify-between gap-2">
                                     <span className="text-xs sm:text-sm font-semibold text-white">
-                                      {course.titre}
+                                      {t(course.titre)}
                                     </span>
                                     <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                   </div>
@@ -647,7 +652,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                                       : " • Blockchain"}
                                   </p>
                                   <p className="text-xs text-slate-400">
-                                    {course.pourquoi}
+                                    {t(course.pourquoi)}
                                   </p>
                                 </a>
                               ))}
@@ -657,7 +662,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                           {showDeep && item.deepDiveCourses.length > 0 && (
                             <div className="pt-3 border-t border-slate-800 space-y-2">
                               <p className="text-xs font-semibold text-slate-300">
-                                Parcours longs (pour aller plus loin) :
+                                {t("Parcours longs (pour aller plus loin) :")}
                               </p>
                               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 {item.deepDiveCourses.map((course) => (
@@ -670,7 +675,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                                   >
                                     <div className="flex items-start justify-between gap-2">
                                       <span className="text-xs sm:text-sm font-semibold text-white">
-                                        {course.titre}
+                                        {t(course.titre)}
                                       </span>
                                       <ExternalLink className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                                     </div>
@@ -681,7 +686,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                                         : ""}
                                     </p>
                                     <p className="text-xs text-slate-400">
-                                      {course.pourquoi}
+                                      {t(course.pourquoi)}
                                     </p>
                                   </a>
                                 ))}
@@ -703,7 +708,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                     S&apos;exercer sur un sujet précis avec une IA
                   </h3>
                   <p className="text-xs text-slate-400">
-                    {catalogue.aide_ia.principe}
+                    {t(catalogue.aide_ia.principe)}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -718,7 +723,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                           : "bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500"
                       }`}
                     >
-                      {sujet}
+                      {t(sujet)}
                     </button>
                   ))}
                 </div>
@@ -732,7 +737,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/35 shrink-0 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    {copiedPrompt ? "Copié !" : "Copier le prompt"}
+                    {copiedPrompt ? t("Copié !") : t("Copier le prompt")}
                   </button>
                 </div>
               </div>
@@ -742,7 +747,7 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
                 <h2 className="text-lg font-bold text-white">
-                  4. Ton plan de visibilité
+                  {t("4. Ton plan de visibilité")}
                 </h2>
                 <ul className="space-y-3">
                   {(
@@ -764,12 +769,11 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
               <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <Award className="w-5 h-5 text-emerald-400" />
-                  5. Ton profil de réputation on-chain
+                  {t("5. Ton profil de réputation on-chain")}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Le quiz d&apos;orientation ne délivre{" "}
-                  <strong>pas de certificat</strong>. Le certificat Solana se
-                  paie <strong>5 $ en SOL</strong> dans deux cas seulement :
+                  {t("Le quiz d'orientation ne délivre")}{" "}
+                  <strong>{t("pas de certificat")}</strong>. {t("Le certificat Solana se paie")} <strong>5 $ en SOL</strong> {t("dans deux cas seulement :")}
                   après réussite à l&apos;examen du livre (<strong>28/30</strong>
                   ), ou via une école du numérique (double signature formateur +
                   apprenant).
@@ -780,21 +784,21 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 transition"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
-                    Lire le livre puis passer l&apos;examen
+                    {t("Lire le livre puis passer l'examen")}
                   </Link>
                   <Link
                     href="/formation-defi"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-500/30 transition"
                   >
                     <Layers className="w-3.5 h-3.5" />
-                    5 leçons DeFi
+                    {t("5 leçons DeFi")}
                   </Link>
                   <Link
                     href="/verifier"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    Page /verifier
+                    {t("Page /verifier")}
                   </Link>
                 </div>
               </section>
@@ -805,18 +809,17 @@ export function OrientationQuiz({ quiz, catalogue }: OrientationQuizProps) {
               <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-bold text-white">
-                    Vous représentez une entreprise ?
+                    {t("Vous représentez une entreprise ?")}
                   </p>
                   <p className="text-xs text-slate-400">
-                    Paiements internationaux, réserve opérationnelle en
-                    stablecoins ou emprunt garanti en DeFi.
+                    {t("Paiements internationaux, réserve opérationnelle en stablecoins ou emprunt garanti en DeFi.")}
                   </p>
                 </div>
                 <Link
                   href="/entreprises"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition shrink-0"
                 >
-                  Aider mon entreprise à adopter la blockchain
+                  {t("Aider mon entreprise à adopter la blockchain")}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </section>
