@@ -1,0 +1,34 @@
+name: Deploy Vercel (production)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Token absent
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::warning::VERCEL_TOKEN manquant — déploiement ignoré. Ajoute le secret GitHub VERCEL_TOKEN."
+
+      - name: Déployer sur Vercel
+        if: env.VERCEL_TOKEN != ''
+        run: npx --yes vercel@65.12.1 --prod --yes --token "$VERCEL_TOKEN"

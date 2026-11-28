@@ -398,6 +398,14 @@ export async function listRecentPublicCertificates(
     .slice(0, limit);
 }
 
+/** Lecture administrative de tous les certificats, tous statuts confondus. */
+export async function listAllCertificates(): Promise<CertificateRecord[]> {
+  const records = await readStore();
+  return records.sort((a, b) =>
+    (b.mintedAt ?? b.issuedAt).localeCompare(a.mintedAt ?? a.issuedAt)
+  );
+}
+
 // --- Exam Pass Store (valide côté serveur que le score >= 28/30) ---
 
 export async function createExamPass(params: {
