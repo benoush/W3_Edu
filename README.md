@@ -117,15 +117,35 @@ Cette instruction (tag 7) est réservée à l’autorité de la configuration.
 
 ### Administration
 
-`/admin` est protégé par `ADMIN_SECRET` (cookie HMAC `httpOnly`). Une fois connecté :
+`/admin` s’ouvre sans navbar ni footer : une sidebar donne accès à six panneaux
+(Vue d’ensemble, Configuration, Prix, Certificats, Livre, Session). La lecture
+de l’état de la chaîne et du registre est publique ; **toute écriture** exige un
+mot de passe serveur unique, `ADMIN_SECRET`, qui pose un cookie HMAC `httpOnly`
+valable 12 heures. Il n’existe pas de comptes individuels ni de connexion par
+wallet. Une fois connecté :
 
 - lecture de l’état du programme, de l’autorité, du trésorier et du prix ;
 - création de la configuration on-chain si elle n’existe pas ;
 - écriture du prix (en lamports) via l’autorité du programme ;
 - liste des certificats du registre local, confrontés à leur compte on-chain ;
-- révocation d’un certificat émis, avec signature serveur par l’autorité.
+- révocation d’un certificat émis, avec signature serveur par l’autorité ;
+- import du PDF du livre, qui active le lecteur payant sur `/livre`.
 
-⚠️ Le serveur Vercel ne peut pas écrire dans `/var/task` (lecture seule). Le code
+### Livre payant
+
+Dès qu’un PDF est importé depuis le panneau « Livre », `/livre` affiche un
+paywall : 5 USD en SOL sur Devnet. Le wallet signe un nonce, la transaction
+vérifie le montant reçu par la trésorerie et le mémo `3W-BOOK:<wallet>:<nonce>`,
+puis le serveur pose un cookie signé `w3_book` (30 jours). Les pages sont servies
+en PNG filigranés par `/api/book/page/[page]` : **le PDF brut n’est jamais
+exposé**. Le filigrane identifie le wallet en cas de fuite ; aucun lecteur web
+ne peut empêcher une capture d’écran externe.
+
+`BOOK_ACCESS_SECRET` permet d’utiliser une clé distincte de `ADMIN_SECRET` pour
+les jetons du livre. En son absence, `ADMIN_SECRET` est utilisé.
+
+⚠️ Le PDF importé vit dans `.data/book` en local et `/tmp/w3-edu-data/book` sur
+Vercel. Le serveur Vercel ne peut pas écrire dans `/var/task` (lecture seule). Le code
 utilise donc `.data/` en local et `/tmp/w3-edu-data` sur Vercel (`src/lib/storage-paths.ts`).
 Ce dossier est inscriptible mais **éphémère et propre à chaque instance** : les
 passes d’examen, brouillons d’école et révocations locales peuvent disparaître ou

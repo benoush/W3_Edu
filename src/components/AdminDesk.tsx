@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui/Button";
 import { Field } from "./ui/Field";
+import type { BookAssetInfo } from "@/lib/book-store";
 
 export function AdminLogin() {
   const router = useRouter();
@@ -185,8 +186,10 @@ const STATUS_LABELS: Record<AdminCertificateRow["onChain"], string> = {
 
 export function AdminCertificateList({
   certificates,
+  canRevoke = true,
 }: {
   certificates: AdminCertificateRow[];
+  canRevoke?: boolean;
 }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -217,7 +220,7 @@ export function AdminCertificateList({
           <p className="mt-1 break-all text-[13px] text-ink/70">
             Compte : {cert.certificateAddress}
           </p>
-          {cert.onChain === "issued" && (
+          {cert.onChain === "issued" && canRevoke && (
             <form
               className="mt-4 space-y-3"
               onSubmit={async (event) => {
@@ -277,5 +280,94 @@ export function AdminLogout() {
     >
       Fermer la session
     </Button>
+  );
+}
+
+export function AdminBookUpload({
+  info,
+  canEdit = true,
+}: {
+  info: BookAssetInfo | null;
+  canEdit?: boolean;
+}) {
+  const router = useRouter();
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <div className="mt-4 space-y-5">
+      <div className="rounded-2xl border border-stone bg-white p-5">
+        <p className="font-medium">Fichier source</p>
+        <p className="mt-2 text-[14px] text-ink/65">
+          {info
+            ? `${info.fileName} · ${(info.size / 1024 / 1024).toFixed(1)} Mo · importé le ${info.uploadedAt.slice(0, 10)}`
+            : "Aucun PDF importé. Le lecteur public affiche encore la démonstration."}
+        </p>
+        {info?.pageCount != null && (
+          <p className="mt-1 text-[13px] text-ink/55">
+            {info.pageCount} page{info.pageCount > 1 ? "s" : ""} détectée
+            {info.pageCount > 1 ? "s" : ""}.
+          </p>
+        )}
+      </div>
+
+      {canEdit ? (
+        <form
+          className="max-w-[520px] space-y-4"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (!file) return;
+            setBusy(true);
+            setError(null);
+            setMessage(null);
+            try {
+              const form = new FormData();
+              form.set("pdf", file);
+              const response = await fetch("/api/admin/book/upload", {
+                method: "POST",
+                body: form,
+              });
+              const data = await response.json();
+              if (!response.ok) throw new Error(data.error || "Import impossible.");
+              setMessage("PDF importé. Le lecteur payant est actif.");
+              setFile(null);
+              router.refresh();
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Import impossible.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <Field
+            id="book-pdf"
+            label="PDF du livre"
+            type="file"
+            accept="application/pdf,.pdf"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            hint="30 Mo maximum. Le fichier reste hors du dossier public."
+            required
+          />
+          {error && <p className="text-revoked">{error}</p>}
+          {message && <p>{message}</p>}
+          <Button type="submit" disabled={busy || !file}>
+            {busy ? "Import en cours…" : "Importer le PDF"}
+          </Button>
+        </form>
+      ) : (
+        <p className="max-w-[62ch] text-[14px] text-ink/60">
+          Ouvre une session pour importer ou remplacer le PDF.
+        </p>
+      )}
+
+      <p className="max-w-[62ch] text-[13px] leading-relaxed text-ink/55">
+        Le PDF est stocké hors du dossier public. Les lecteurs ne reçoivent que
+        des pages rendues et filigranées, jamais le fichier source. Sur Vercel,
+        ce stockage reste éphémère : prévoir un stockage durable avant une mise
+        en production à grande échelle.
+      </p>
+    </div>
   );
 }

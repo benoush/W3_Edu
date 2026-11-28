@@ -38,7 +38,8 @@ Navigateur, wallet Solana déjà installé (Phantom, Solflare, Backpack ou autre
 - Nom public définitif, s'il diffère de 3W : non décidé.
 - Tarif en francs de la séance entreprise : non décidé. Affiché à part, rempli par l'équipe.
 - Pas de nouvelles leçons au-delà des cinq écrites.
-- Le lecteur montre aujourd'hui des blocs de synthèse, pas le PDF de l'auteur.
+- Le lecteur de démonstration montre des blocs de synthèse ; dès l'import du PDF par l'administration, `/livre` bascule sur le lecteur payant (5 USD en SOL, Devnet) avec pages filigranées servies en images, sans exposition du PDF source.
+- Aucun lecteur web ne peut empêcher une capture d'écran externe ; le filigrane permet d'identifier l'origine d'une fuite.
 
 ## Brand Commitments
 

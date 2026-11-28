@@ -8,7 +8,12 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
   },
-  serverExternalPackages: ["@irys/upload", "@irys/upload-solana"],
+  serverExternalPackages: [
+    "@irys/upload",
+    "@irys/upload-solana",
+    "@napi-rs/canvas",
+    "pdfjs-dist",
+  ],
   images: {
     unoptimized: true,
   },
