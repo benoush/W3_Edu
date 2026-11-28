@@ -118,10 +118,22 @@ textarea::placeholder {
   }
 }
 
+.book-protected,
+.book-protected * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.book-protected img {
+  pointer-events: none;
+}
+
 @media print {
 
   .no-print,
-  .book-readonly-protected {
+  .book-readonly-protected,
+  .book-protected {
     display: none !important;
   }
 

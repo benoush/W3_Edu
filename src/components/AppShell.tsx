@@ -15,6 +15,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [guideOpen, setGuideOpen] = useState(false);
 
   const mode = useMemo(() => {
+    if (pathname.startsWith("/admin")) return "admin" as const;
     if (pathname.startsWith("/livre")) return "book" as const;
     if (pathname === "/quiz" || pathname === "/examen") return "focus" as const;
     if (pathname === "/" && !connected) return "connect" as const;
@@ -33,12 +34,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Aller au contenu
       </a>
-      {mode !== "book" && <Navbar mode={mode} />}
+      {mode !== "book" && mode !== "admin" && <Navbar mode={mode} />}
       <main
         id="contenu"
-        className={mode === "book" ? "min-h-screen" : "min-h-screen pt-24"}
+        className={
+          mode === "book" || mode === "admin"
+            ? "min-h-screen"
+            : "min-h-screen pt-24"
+        }
       >
-        {mode === "book" ? (
+        {mode === "book" || mode === "admin" ? (
           children
         ) : (
           <div className="mx-auto w-full max-w-[1440px] px-5 md:px-8 lg:px-12">
@@ -46,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
       </main>
-      {mode !== "focus" && mode !== "book" && <Footer />}
+      {mode !== "focus" && mode !== "book" && mode !== "admin" && <Footer />}
       <WalletDialog open={walletOpen} onClose={() => setWalletOpen(false)} />
       <WalletGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
     </WalletUiProvider>
