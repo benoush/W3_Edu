@@ -92,6 +92,7 @@ export async function openPrintableCertificatePdf(
 
     const { jsPDF } = await import("jspdf");
     const pdf = new jsPDF({
+      orientation: "landscape",
       unit: "mm",
       format: [300, 157.5],
       compress: true,
