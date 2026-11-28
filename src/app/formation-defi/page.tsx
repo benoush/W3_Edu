@@ -1,11 +1,10 @@
-import { DefiCourseViewer } from "@/components/DefiCourseViewer";
-import { loadDefiPlan } from "@/lib/content-loader";
+import { redirect } from "next/navigation";
 
-export default async function FormationDefiPage({
+export default async function FormationDefiRedirect({
   searchParams,
 }: {
   searchParams: Promise<{ module?: string }>;
 }) {
-  const [plan, params] = await Promise.all([loadDefiPlan(), searchParams]);
-  return <DefiCourseViewer plan={plan} initialModuleId={params.module} />;
+  const params = await searchParams;
+  redirect(params.module ? `/lecons/${params.module}` : "/lecons");
 }

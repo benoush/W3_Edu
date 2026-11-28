@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Aucun certificat émis trouvé pour cet identifiant dans le registre.",
+          "Introuvable",
       },
       { status: 404 }
     );

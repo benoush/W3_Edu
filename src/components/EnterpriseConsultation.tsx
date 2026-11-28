@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
 import { useWallet } from "@solana/wallet-adapter-react";
+<<<<<<< HEAD
 import {
   AlertTriangle,
   ArrowRight,
@@ -16,44 +17,26 @@ import {
 } from "lucide-react";
 import { useAppPreferences } from "./AppPreferences";
 import { translate } from "@/lib/i18n";
+=======
+import { Button } from "./ui/Button";
+import { Callout } from "./ui/Callout";
+import { Card } from "./ui/Card";
+import { Field } from "./ui/Field";
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
 
-const TREASURY_SIX_POINTS = [
+const NEEDS = [
   {
-    titre: "Combien",
-    detail:
-      "Une somme dont l'entreprise peut se passer le temps d'un transfert, pas toute la trésorerie.",
+    title: "Paiement et preuve partagée",
+    text: "Encaisser ou payer, avec une trace que les deux parties voient.",
   },
   {
-    titre: "Quel jeton, sur quel réseau",
-    detail:
-      "Le même nom peut cacher une copie. Le réseau fait partie du paiement.",
+    title: "Réserve de stablecoins",
+    text: "Garder de quoi payer les opérations, pas toute la trésorerie.",
   },
   {
-    titre: "Qui tient les clés",
-    detail:
-      "Deux responsables au minimum pour déplacer la réserve. Une seule phrase secrète dans un téléphone n'est pas une trésorerie.",
+    title: "Emprunt garanti en DeFi",
+    text: "Déposer un actif pour recevoir des stablecoins.",
   },
-  {
-    titre: "Qui a le droit de payer",
-    detail: "Un plafond par paiement, et un nom pour chaque sortie.",
-  },
-  {
-    titre: "Comment ça revient en francs",
-    detail:
-      "La plateforme de change et le mobile money, avec leurs frais et leurs règles.",
-  },
-  {
-    titre: "Comment c'est écrit dans les comptes",
-    detail:
-      "Le comptable doit pouvoir suivre les entrées et les sorties, sans parier sur un jeton.",
-  },
-];
-
-const STEPS = [
-  "L'entreprise écrit, avant la séance, ce qu'elle vend, qui paie, et si le besoin est un paiement, une réserve ou un emprunt.",
-  "La séance part des leçons : stablecoin comme moyen de payer, trésorerie avec des règles de signature, emprunt seulement avec une garantie qu'on peut perdre.",
-  "Le compte rendu tient sur une page : ce qu'on peut essayer en petit, ce qui reste à la banque, et le premier geste. Pas une refonte.",
-  "Pas de jeton créé au nom de l'entreprise. Pas de certificat d'expert. Le certificat de la plateforme est uniquement celui du livre ou celui d'une école.",
 ];
 
 export function EnterpriseConsultation() {
@@ -63,22 +46,19 @@ export function EnterpriseConsultation() {
   const [companyName, setCompanyName] = useState("");
   const [activity, setActivity] = useState("");
   const [whoPays, setWhoPays] = useState("");
-  const [needType, setNeedType] = useState<
-    "paiement" | "reserve" | "emprunt" | "mixte"
-  >("paiement");
+  const [needType, setNeedType] = useState("paiement");
   const [details, setDetails] = useState("");
   const [contactEmail, setContactEmail] = useState("");
-
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/consultations", {
+      const response = await fetch("/api/consultations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -91,10 +71,8 @@ export function EnterpriseConsultation() {
           walletAddress: publicKey?.toBase58(),
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Erreur lors de l'envoi.");
-      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Impossible d'envoyer le brief.");
       setSubmittedId(data.consultation.id);
       setCompanyName("");
       setActivity("");
@@ -102,15 +80,20 @@ export function EnterpriseConsultation() {
       setDetails("");
       setContactEmail("");
     } catch (err) {
+<<<<<<< HEAD
       setError(
         t(err instanceof Error ? err.message : "Erreur inconnue.")
       );
+=======
+      setError(err instanceof Error ? err.message : "Impossible d'envoyer le brief.");
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
+<<<<<<< HEAD
     <div className="space-y-8">
       {/* En-tête */}
       <section className="rounded-3xl border border-slate-800 bg-slate-900/75 p-6 sm:p-8 space-y-4">
@@ -379,6 +362,78 @@ export function EnterpriseConsultation() {
           </form>
         </section>
       </div>
+=======
+    <div className="pb-16">
+      <h1 className="max-w-[18ch]">
+        Aider votre entreprise à adopter la blockchain
+      </h1>
+      <p className="mt-6 max-w-[46ch]">Trois besoins que nous traitons.</p>
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        {NEEDS.map((need) => (
+          <Card key={need.title}>
+            <h2 className="font-display text-xl font-semibold tracking-normal">
+              {need.title}
+            </h2>
+            <p className="mt-3 text-[15px]">{need.text}</p>
+          </Card>
+        ))}
+      </div>
+
+      <div className="mt-8">
+        <Callout>
+          Un emprunt DeFi n&apos;est pas un crédit sans garantie. Si votre dépôt
+          baisse trop, il peut être vendu.
+        </Callout>
+      </div>
+
+      <p className="mt-8 max-w-[62ch]">
+        Ce que nous refusons : choisir un jeton pour gagner, promettre un
+        rendement, lever des fonds auprès du public.
+      </p>
+
+      <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+        <a
+          href="#seance"
+          className="inline-flex h-12 items-center rounded-full border border-sage bg-sage px-6 text-[15px] font-medium text-ink"
+        >
+          Réserver une séance
+        </a>
+        <p className="text-[15px]">
+          Tarif de la séance : sur devis. Ce n&apos;est pas les 5 $ du certificat.
+        </p>
+      </div>
+
+      <form id="seance" className="mt-14 max-w-[680px] space-y-4" onSubmit={handleSubmit}>
+        <h2 className="font-display text-2xl font-semibold">Préparer la séance</h2>
+        {submittedId && (
+          <p>Brief enregistré ({submittedId}). Le compte rendu tiendra sur une page.</p>
+        )}
+        <Field id="company" label="Nom de l'entreprise" required value={companyName} onChange={(event) => setCompanyName(event.target.value)} />
+        <label className="block space-y-2">
+          <span>Besoin principal</span>
+          <select
+            value={needType}
+            onChange={(event) => setNeedType(event.target.value)}
+            className="h-[52px] w-full rounded-full border border-stone bg-paper px-5"
+          >
+            <option value="paiement">Paiement et preuve partagée</option>
+            <option value="reserve">Réserve de stablecoins</option>
+            <option value="emprunt">Emprunt garanti</option>
+            <option value="mixte">Plusieurs besoins</option>
+          </select>
+        </label>
+        <Field id="activity" label="Ce que vend l'entreprise" required value={activity} onChange={(event) => setActivity(event.target.value)} />
+        <Field id="who" label="Qui paie" required value={whoPays} onChange={(event) => setWhoPays(event.target.value)} />
+        <Field id="details" label="Contexte" value={details} onChange={(event) => setDetails(event.target.value)} />
+        <Field id="mail" label="E-mail de contact, facultatif" type="email" value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} />
+        {error && <p className="text-revoked">{error}</p>}
+        <Button type="submit" disabled={submitting}>
+          {submitting ? <Loader2 className="allow-motion h-4 w-4 animate-spin" /> : null}
+          Envoyer le brief
+        </Button>
+      </form>
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
     </div>
   );
 }

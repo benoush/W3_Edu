@@ -1,14 +1,5 @@
-import { OrientationQuiz } from "@/components/OrientationQuiz";
-import {
-  loadCourseCatalogue,
-  loadOrientationQuiz,
-} from "@/lib/content-loader";
+import { HomeGate } from "@/components/home/HomeGate";
 
-export default async function HomePage() {
-  const [quiz, catalogue] = await Promise.all([
-    loadOrientationQuiz(),
-    loadCourseCatalogue(),
-  ]);
-
-  return <OrientationQuiz quiz={quiz} catalogue={catalogue} />;
+export default function HomePage() {
+  return <HomeGate />;
 }

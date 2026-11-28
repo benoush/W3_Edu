@@ -1,23 +1,48 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #101a14;
+  --color-sage: #8ca876;
+  --color-sage-deep: #7e976a;
+  --color-amber: #f2b33d;
+  --color-amber-deep: #e0a42e;
+  --color-amber-soft: #fff6e0;
+  --color-paper: #fafaf7;
+  --color-stone: #e7e7e0;
+  --color-revoked: #8f3d3d;
+  --color-revoked-soft: #f8e8e8;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Manrope", system-ui, sans-serif;
+  --radius-card: 16px;
+  --shadow-float: 0 4px 16px rgba(16, 26, 20, 0.06);
+}
+
 :root {
-  --bg-page: #07090f;
-  --bg-card: #0f1422;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --solana-purple: #9945ff;
-  --solana-green: #14f195;
+  color-scheme: light;
+  --ink: #101a14;
+  --sage: #8ca876;
+  --amber: #f2b33d;
+  --paper: #fafaf7;
+  --stone: #e7e7e0;
+}
+
+html {
+  scroll-padding-top: 96px;
+  scrollbar-color: #8ca876 #e7e7e0;
 }
 
 body {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(153, 69, 255, 0.18), transparent),
-    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(20, 241, 149, 0.1), transparent),
-    var(--bg-page);
-  color: #f1f5f9;
+  margin: 0;
   min-height: 100vh;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
 }
 
+<<<<<<< HEAD
 html[data-theme="light"] body {
   background:
     radial-gradient(ellipse 80% 50% at 50% -15%, rgba(153, 69, 255, 0.1), transparent),
@@ -129,27 +154,88 @@ html[data-theme="light"] .book-readonly-protected {
   font-size: 0.84rem !important;
   padding: 0 14px !important;
   transition: all 0.18s ease !important;
+=======
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Manrope", system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
 }
 
-.wallet-adapter-button-trigger {
-  background: linear-gradient(135deg, #9945ff 0%, #6d28d9 100%) !important;
+h1 {
+  font-size: 28px;
+  font-weight: 700;
 }
 
-.wallet-adapter-button-trigger:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-/* Protection lecture seule du livre 3W, UN BITCOIN contre l'impression */
-@media print {
-  .no-print {
-    display: none !important;
+@media (min-width: 1024px) {
+  h1 {
+    font-size: 40px;
   }
+}
+
+::selection {
+  background: #8ca876;
+  color: #101a14;
+}
+
+:focus-visible {
+  outline: 2px solid #101a14;
+  outline-offset: 3px;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(16, 26, 20, 0.45);
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.home-rise {
+  animation: home-rise 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.home-rise-late {
+  animation: home-rise 400ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.allow-motion),
+  *:not(.allow-motion)::before,
+  *:not(.allow-motion)::after {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+@media print {
+  .no-print,
   .book-readonly-protected {
     display: none !important;
   }
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
   }
 }

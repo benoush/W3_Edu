@@ -1,17 +1,16 @@
-import { CertificatesHub } from "@/components/CertificatesHub";
-import { loadBookExamPublic } from "@/lib/content-loader";
+import { redirect } from "next/navigation";
 
-export default async function CertificatsPage({
+export default async function CertificatsRedirect({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string; pending?: string }>;
 }) {
-  const [exam, params] = await Promise.all([loadBookExamPublic(), searchParams]);
-  return (
-    <CertificatesHub
-      exam={exam}
-      initialTab={params.tab}
-      initialPendingId={params.pending}
-    />
-  );
+  const params = await searchParams;
+  if (params.tab === "ecole" || params.pending) {
+    const query = params.pending
+      ? `?pending=${encodeURIComponent(params.pending)}`
+      : "";
+    redirect(`/ecole${query}`);
+  }
+  redirect("/examen");
 }

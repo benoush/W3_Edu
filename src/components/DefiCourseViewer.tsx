@@ -1,5 +1,6 @@
 "use client";
 
+<<<<<<< HEAD
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -14,6 +15,16 @@ import type { DefiPlanData } from "@/lib/content-loader";
 import { WalletConnectGate } from "./WalletConnectGate";
 import { useAppPreferences } from "./AppPreferences";
 import { translate } from "@/lib/i18n";
+=======
+import React from "react";
+import { ArrowUpRight } from "lucide-react";
+import { useWallet } from "@solana/wallet-adapter-react";
+import type { CourseItem, DefiPlanData } from "@/lib/content-loader";
+import { readingMinutes } from "@/lib/format";
+import { useWalletUi } from "./shell/wallet-ui";
+import { Button, ButtonLink } from "./ui/Button";
+import { Callout } from "./ui/Callout";
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
 
 interface DefiCourseViewerProps {
   plan: DefiPlanData;
@@ -30,15 +41,25 @@ function renderInlineText(text: string, language: "fr" | "en"): React.ReactNode[
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
+<<<<<<< HEAD
         <strong key={idx} className="text-white font-semibold">
           {translate(part.slice(2, -2), language)}
+=======
+        <strong key={idx} className="font-semibold">
+          {part.slice(2, -2)}
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
         </strong>
       );
     }
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
       return (
+<<<<<<< HEAD
         <em key={idx} className="text-slate-200 italic">
           {translate(part.slice(1, -1), language)}
+=======
+        <em key={idx}>
+          {part.slice(1, -1)}
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
         </em>
       );
     }
@@ -49,7 +70,7 @@ function renderInlineText(text: string, language: "fr" | "en"): React.ReactNode[
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-emerald-300 hover:underline break-all"
+          className="underline-offset-4 hover:underline break-all"
         >
           {part}
         </a>
@@ -94,6 +115,7 @@ function LessonMarkdown({
 
     // Titre H1
     if (line.startsWith("# ")) {
+<<<<<<< HEAD
       elements.push(
         <h2
           key={keyCounter++}
@@ -102,6 +124,8 @@ function LessonMarkdown({
           {renderInlineText(line.slice(2), language)}
         </h2>
       );
+=======
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
       i++;
       continue;
     }
@@ -111,7 +135,7 @@ function LessonMarkdown({
       elements.push(
         <h3
           key={keyCounter++}
-          className="text-lg sm:text-xl font-bold text-white pt-4 border-t border-slate-800/80"
+          className="font-display pt-8 text-2xl font-semibold"
         >
           {renderInlineText(line.slice(3), language)}
         </h3>
@@ -141,10 +165,10 @@ function LessonMarkdown({
         elements.push(
           <div
             key={keyCounter++}
-            className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70"
+            className="overflow-x-auto rounded-2xl border border-stone"
           >
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-900 text-slate-300 border-b border-slate-800">
+              <thead className="border-b border-stone bg-stone/60">
                 <tr>
                   {header.map((cell, ci) => (
                     <th key={ci} className="px-4 py-3 font-semibold">
@@ -153,9 +177,9 @@ function LessonMarkdown({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 text-slate-300">
+              <tbody className="divide-y divide-stone">
                 {bodyRows.map((row, ri) => (
-                  <tr key={ri} className="hover:bg-slate-900/40">
+                  <tr key={ri}>
                     {row.map((cell, ci) => (
                       <td key={ci} className="px-4 py-3">
                         {renderInlineText(cell, language)}
@@ -181,7 +205,7 @@ function LessonMarkdown({
       elements.push(
         <ul
           key={keyCounter++}
-          className="list-disc pl-5 space-y-2 text-sm sm:text-base text-slate-300 leading-relaxed"
+          className="list-disc space-y-2 pl-5"
         >
           {items.map((item, idx) => (
             <li key={idx}>{renderInlineText(item, language)}</li>
@@ -201,7 +225,7 @@ function LessonMarkdown({
       elements.push(
         <ol
           key={keyCounter++}
-          className="list-decimal pl-5 space-y-2 text-sm sm:text-base text-slate-300 leading-relaxed"
+          className="list-decimal space-y-2 pl-5"
         >
           {items.map((item, idx) => (
             <li key={idx}>{renderInlineText(item, language)}</li>
@@ -215,7 +239,7 @@ function LessonMarkdown({
     elements.push(
       <p
         key={keyCounter++}
-        className="text-sm sm:text-base text-slate-300 leading-relaxed"
+        className="leading-relaxed"
       >
         {renderInlineText(line, language)}
       </p>
@@ -229,14 +253,23 @@ function LessonMarkdown({
 export function DefiCourseViewer({
   plan,
   initialModuleId,
-}: DefiCourseViewerProps) {
-  const initialIndex = Math.max(
+  coursesById = {},
+}: DefiCourseViewerProps & {
+  coursesById?: Record<string, CourseItem>;
+}) {
+  const { connected } = useWallet();
+  const { openWallet } = useWalletUi();
+  const index = Math.max(
     0,
-    plan.modules_rediges.findIndex((m) => m.id === initialModuleId)
+    plan.modules_rediges.findIndex((module) => module.id === initialModuleId)
   );
-  const [activeIndex, setActiveIndex] = useState(initialIndex);
-  const [showCourses, setShowCourses] = useState(false);
+  const preview = !connected;
+  const visibleIndex = preview ? 0 : index;
+  const currentModule = plan.modules_rediges[visibleIndex] ?? plan.modules_rediges[0];
+  const previous = preview ? undefined : plan.modules_rediges[visibleIndex - 1];
+  const next = preview ? undefined : plan.modules_rediges[visibleIndex + 1];
 
+<<<<<<< HEAD
   const currentModule = plan.modules_rediges[activeIndex];
   const { language } = useAppPreferences();
   const t = (text: string) => translate(text, language);
@@ -401,7 +434,81 @@ export function DefiCourseViewer({
             </div>
           </article>
         </div>
+=======
+  if (!currentModule) return null;
+
+  return (
+    <article className="mx-auto max-w-[680px] pb-16">
+      <h1>{currentModule.titre}</h1>
+      <p className="mt-3 text-[15px]">
+        {preview
+          ? `Lecture d'environ ${readingMinutes(currentModule.mots)} minutes. Cette première leçon se lit sans wallet. La suite demande une connexion.`
+          : `Lecture d'environ ${readingMinutes(currentModule.mots)} minutes.`}
+      </p>
+      <div className="mt-8">
+        <Callout>
+          Ce contenu est éducatif. Ce n&apos;est pas un conseil en investissement.
+        </Callout>
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
       </div>
-    </WalletConnectGate>
+      <div className="mt-10 space-y-4">
+        <LessonMarkdown content={currentModule.contenu} />
+      </div>
+      <section className="mt-14 border-t border-stone pt-8">
+        <h2 className="font-display text-2xl font-semibold">Aller plus loin</h2>
+        <div className="mt-4 divide-y divide-stone rounded-2xl border border-stone">
+          {currentModule.cours.map((cours) => {
+            const meta = coursesById[cours.id];
+            const langue = meta?.langues?.includes("fr") ? "en français" : "en anglais";
+            const prix =
+              meta?.gratuit === true || meta?.gratuit === "gratuit"
+                ? "gratuit"
+                : meta
+                  ? "voir l'offre"
+                  : "cours externe";
+            return (
+              <a
+                key={cours.id}
+                href={cours.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-4 px-4 py-4"
+              >
+                <span>
+                  <span className="block font-medium">{cours.titre}</span>
+                  <span className="text-[15px]">
+                    {meta?.plateforme ?? "Catalogue"} · {langue} · {prix}
+                  </span>
+                </span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+              </a>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[15px]">
+          Ces cours s&apos;ouvrent ailleurs. La plateforme ne les héberge pas.
+        </p>
+      </section>
+      <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-between">
+        {previous ? (
+          <ButtonLink href={`/lecons/${previous.id}`} variant="secondary">
+            Leçon précédente
+          </ButtonLink>
+        ) : (
+          <span />
+        )}
+        {preview ? (
+          <Button onClick={openWallet}>Continuer avec un wallet</Button>
+        ) : next ? (
+          <ButtonLink href={`/lecons/${next.id}`} variant="secondary">
+            Leçon suivante
+          </ButtonLink>
+        ) : (
+          <ButtonLink href="/livre" variant="secondary">
+            Revenir au livre
+          </ButtonLink>
+        )}
+      </div>
+    </article>
   );
 }

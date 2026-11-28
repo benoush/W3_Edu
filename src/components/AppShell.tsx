@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
+<<<<<<< HEAD
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import {
@@ -49,59 +47,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { role, setRole } = usePlatform();
   const { language, setLanguage, theme, setTheme } = useAppPreferences();
   const t = (text: string) => translate(text, language);
+=======
+import { useWallet } from "@solana/wallet-adapter-react";
+import { useCallback, useMemo, useState } from "react";
+import { Footer } from "./shell/Footer";
+import { Navbar } from "./shell/Navbar";
+import { WalletUiProvider } from "./shell/wallet-ui";
+import { WalletDialog, WalletGuide } from "./wallet/WalletDialog";
 
-  const [balanceSol, setBalanceSol] = useState<number | null>(null);
-  const [loadingBalance, setLoadingBalance] = useState(false);
-  const [airdropping, setAirdropping] = useState(false);
-  const [airdropNotice, setAirdropNotice] = useState<string | null>(null);
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { connected } = useWallet();
+  const [walletOpen, setWalletOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
 
-  const refreshBalance = useCallback(async () => {
-    if (!publicKey) {
-      setBalanceSol(null);
-      return;
-    }
-    setLoadingBalance(true);
-    try {
-      const lamports = await connection.getBalance(publicKey, "confirmed");
-      setBalanceSol(lamports / LAMPORTS_PER_SOL);
-    } catch {
-      setBalanceSol(null);
-    } finally {
-      setLoadingBalance(false);
-    }
-  }, [connection, publicKey]);
+  const mode = useMemo(() => {
+    if (pathname.startsWith("/livre")) return "book" as const;
+    if (pathname === "/quiz" || pathname === "/examen") return "focus" as const;
+    if (pathname === "/" && !connected) return "connect" as const;
+    if (pathname === "/verifier") return "full" as const;
+    return "full" as const;
+  }, [pathname, connected]);
 
-  useEffect(() => {
-    refreshBalance();
-  }, [refreshBalance]);
-
-  const handleAirdrop = async () => {
-    if (!publicKey) return;
-    setAirdropping(true);
-    setAirdropNotice(null);
-    try {
-      const sig = await connection.requestAirdrop(
-        publicKey,
-        1 * LAMPORTS_PER_SOL
-      );
-      const { blockhash, lastValidBlockHeight } =
-        await connection.getLatestBlockhash("confirmed");
-      await connection.confirmTransaction(
-        { signature: sig, blockhash, lastValidBlockHeight },
-        "confirmed"
-      );
-      setAirdropNotice("1 SOL Devnet crédité !");
-      await refreshBalance();
-    } catch {
-      setAirdropNotice(
-        "Faucet RPC limité : utilisez faucet.solana.com pour recevoir des SOL Devnet."
-      );
-    } finally {
-      setAirdropping(false);
-    }
-  };
+  const openWallet = useCallback(() => setWalletOpen(true), []);
+  const openGuide = useCallback(() => setGuideOpen(true), []);
 
   return (
+<<<<<<< HEAD
     <div className="min-h-screen flex flex-col">
       <header className="no-print border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -250,13 +223,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
             </div>
+=======
+    <WalletUiProvider value={{ openWallet, openGuide }}>
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[80] focus:rounded-full focus:bg-paper focus:px-4 focus:py-2"
+      >
+        Aller au contenu
+      </a>
+      {mode !== "book" && <Navbar mode={mode} />}
+      <main
+        id="contenu"
+        className={mode === "book" ? "min-h-screen" : "min-h-screen pt-24"}
+      >
+        {mode === "book" ? (
+          children
+        ) : (
+          <div className="mx-auto w-full max-w-[1120px] px-5 md:px-8 lg:px-12">
+            {children}
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
           </div>
         )}
-      </header>
-
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-        {children}
       </main>
+<<<<<<< HEAD
 
       <footer className="no-print border-t border-slate-800/80 bg-slate-950/60 mt-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
@@ -294,5 +283,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
     </div>
+=======
+      {mode !== "focus" && mode !== "book" && <Footer />}
+      <WalletDialog open={walletOpen} onClose={() => setWalletOpen(false)} />
+      <WalletGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
+    </WalletUiProvider>
+>>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
   );
 }
