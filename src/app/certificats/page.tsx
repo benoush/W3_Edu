@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
+import { MyCertificates } from "@/components/MyCertificates";
 
-export default async function CertificatsRedirect({
+export default async function CertificatsPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string; pending?: string }>;
@@ -12,5 +13,6 @@ export default async function CertificatsRedirect({
       : "";
     redirect(`/ecole${query}`);
   }
-  redirect("/examen");
+
+  return <MyCertificates />;
 }

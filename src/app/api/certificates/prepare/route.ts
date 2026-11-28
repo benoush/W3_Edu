@@ -36,16 +36,7 @@ import {
   buildBookIssueTransaction,
   buildSchoolPayTransaction,
 } from "@/lib/w3-cert-admin";
-
-function resolveBaseUrl(req: NextRequest): string | undefined {
-  if (process.env.NEXT_PUBLIC_APP_URL) {
-    return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
-  }
-  const host = req.headers.get("host");
-  if (!host) return undefined;
-  const protocol = req.headers.get("x-forwarded-proto") || "http";
-  return `${protocol}://${host}`;
-}
+import { resolveRequestBaseUrl } from "@/lib/app-url";
 
 export async function POST(req: NextRequest) {
   try {
@@ -60,7 +51,7 @@ export async function POST(req: NextRequest) {
     }
     const body = await req.json();
     const type = body?.type === "ecole" ? "ecole" : "livre";
-    const baseUrl = resolveBaseUrl(req);
+    const baseUrl = resolveRequestBaseUrl(req);
     const quote = await getCertificateSolQuote();
 
     // --- CAS 1 : EXAMEN DU LIVRE 3W, UN BITCOIN ---

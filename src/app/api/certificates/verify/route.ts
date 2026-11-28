@@ -6,6 +6,7 @@ import {
 } from "@/lib/certificates-store";
 import { verifySolanaSignature } from "@/lib/signature-utils";
 import { buildStandaloneQrSvg } from "@/lib/qr-svg";
+import { listRecentCertificatesFromChain } from "@/lib/certificate-chain";
 import {
   CERT_STATUS_ISSUED,
   CERT_STATUS_REVOKED,
@@ -14,24 +15,23 @@ import {
   fetchCertificateAccount,
   type CertificateAccount,
 } from "@/lib/w3-cert";
-
-function resolveBaseUrl(req: NextRequest): string {
-  if (process.env.NEXT_PUBLIC_APP_URL) {
-    return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
-  }
-  const host = req.headers.get("host") || "localhost:3000";
-  const protocol = req.headers.get("x-forwarded-proto") || "http";
-  return `${protocol}://${host}`;
-}
+import { resolveRequestBaseUrl } from "@/lib/app-url";
 
 export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id")?.trim();
   const recentOnly = req.nextUrl.searchParams.get("recent") === "true";
 
   if (recentOnly && !id) {
-    const recent = await listRecentPublicCertificates(6);
+    const [stored, chained] = await Promise.all([
+      listRecentPublicCertificates(6).catch(() => []),
+      listRecentCertificatesFromChain(6).catch(() => []),
+    ]);
+    const byId = new Map<string, (typeof stored)[number]>();
+    for (const record of [...chained, ...stored]) {
+      byId.set(record.id.toUpperCase(), record);
+    }
     return NextResponse.json({
-      certificates: recent.map(toPublicCertificate),
+      certificates: [...byId.values()].map(toPublicCertificate),
     });
   }
 
@@ -106,7 +106,7 @@ export async function GET(req: NextRequest) {
       })
   );
 
-  const baseUrl = resolveBaseUrl(req);
+  const baseUrl = resolveRequestBaseUrl(req);
   const verifyUrl = `${baseUrl}/verifier?id=${encodeURIComponent(publicCertificate.id)}`;
   const qrSvg = buildStandaloneQrSvg(verifyUrl, 160);
   const revoked = publicCertificate.status === "revoked";
