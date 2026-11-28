@@ -42,119 +42,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-<<<<<<< HEAD
-html[data-theme="light"] body {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(153, 69, 255, 0.1), transparent),
-    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(20, 180, 110, 0.08), transparent),
-    #f8fafc;
-  color: #0f172a;
-}
-
-html[data-theme="light"] [class*="bg-slate-950"] {
-  background-color: #f1f5f9;
-}
-
-html[data-theme="light"] [class*="bg-slate-900"] {
-  background-color: rgba(255, 255, 255, 0.9);
-}
-
-html[data-theme="light"] [class*="bg-slate-800"] {
-  background-color: #e2e8f0;
-}
-
-html[data-theme="light"] header,
-html[data-theme="light"] footer {
-  background-color: rgba(248, 250, 252, 0.94);
-}
-
-html[data-theme="light"] .bg-slate-950,
-html[data-theme="light"] .bg-slate-950\/70,
-html[data-theme="light"] .bg-slate-950\/80 {
-  background-color: #f1f5f9;
-}
-
-html[data-theme="light"] .bg-slate-900,
-html[data-theme="light"] .bg-slate-900\/75,
-html[data-theme="light"] .bg-slate-900\/80,
-html[data-theme="light"] .bg-slate-900\/70,
-html[data-theme="light"] .bg-slate-900\/60,
-html[data-theme="light"] .bg-slate-900\/50,
-html[data-theme="light"] .bg-slate-900\/40 {
-  background-color: #ffffff;
-}
-
-html[data-theme="light"] .bg-slate-800,
-html[data-theme="light"] .bg-slate-800\/80,
-html[data-theme="light"] .bg-slate-800\/70,
-html[data-theme="light"] .bg-slate-800\/90 {
-  background-color: #e2e8f0;
-}
-
-html[data-theme="light"] .bg-slate-950\/60,
-html[data-theme="light"] .bg-slate-900\/50,
-html[data-theme="light"] .bg-slate-900\/60 {
-  background-color: rgba(255, 255, 255, 0.82);
-}
-
-html[data-theme="light"] .text-white,
-html[data-theme="light"] .text-slate-100,
-html[data-theme="light"] .text-slate-200 {
-  color: #0f172a;
-}
-
-html[data-theme="light"] .text-slate-300 {
-  color: #334155;
-}
-
-html[data-theme="light"] .text-slate-400 {
-  color: #475569;
-}
-
-html[data-theme="light"] .text-slate-500 {
-  color: #64748b;
-}
-
-html[data-theme="light"] .text-slate-600 {
-  color: #475569;
-}
-
-html[data-theme="light"] .border-slate-800,
-html[data-theme="light"] .border-slate-800\/80,
-html[data-theme="light"] .border-slate-800\/90,
-html[data-theme="light"] .border-slate-700,
-html[data-theme="light"] .border-slate-700\/80 {
-  border-color: #cbd5e1;
-}
-
-html[data-theme="light"] .divide-slate-800\/70 > :not(:first-child) {
-  border-color: #cbd5e1;
-}
-
-html[data-theme="light"] input,
-html[data-theme="light"] textarea,
-html[data-theme="light"] select {
-  color: #0f172a;
-}
-
-html[data-theme="light"] input::placeholder,
-html[data-theme="light"] textarea::placeholder {
-  color: #64748b;
-}
-
-html[data-theme="light"] .book-readonly-protected {
-  color: #0f172a;
-}
-
-/* Harmonisation du bouton Solana Wallet Adapter */
-.wallet-adapter-button {
-  border-radius: 0.75rem !important;
-  font-weight: 600 !important;
-  height: 40px !important;
-  font-size: 0.84rem !important;
-  padding: 0 14px !important;
-  transition: all 0.18s ease !important;
-=======
 h1,
 h2,
 h3,
@@ -162,7 +49,6 @@ h3,
   font-family: "Manrope", system-ui, sans-serif;
   letter-spacing: -0.03em;
   line-height: 1.15;
->>>>>>> 115bf99c70f6405efa0da4b7a328a1b877713476
 }
 
 h1 {
@@ -205,6 +91,7 @@ textarea::placeholder {
     transform: translateY(10px);
     filter: blur(6px);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -221,6 +108,7 @@ textarea::placeholder {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *:not(.allow-motion),
   *:not(.allow-motion)::before,
   *:not(.allow-motion)::after {
@@ -231,10 +119,12 @@ textarea::placeholder {
 }
 
 @media print {
+
   .no-print,
   .book-readonly-protected {
     display: none !important;
   }
+
   body {
     background: #ffffff !important;
   }
