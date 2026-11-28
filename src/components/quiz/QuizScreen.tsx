@@ -260,13 +260,12 @@ export function QuizScreen({ quiz }: { quiz: OrientationQuizData }) {
                     key={item.id}
                     aria-current={current ? "step" : undefined}
                     aria-label={`Question ${itemIndex + 1}${answered ? ", répondue" : ""}${current ? ", en cours" : ""}`}
-                    className={`grid h-9 w-9 place-items-center rounded-xl text-xs font-semibold ${
-                      current
-                        ? "bg-ink text-white ring-2 ring-sage ring-offset-2"
-                        : answered
-                          ? "bg-sage/20 text-sage-deep"
-                          : "bg-paper text-ink/45"
-                    }`}
+                    className={`grid h-9 w-9 place-items-center rounded-xl text-xs font-semibold ${current
+                      ? "bg-ink text-white ring-2 ring-sage ring-offset-2"
+                      : answered
+                        ? "bg-sage/20 text-sage-deep"
+                        : "bg-paper text-ink/45"
+                      }`}
                   >
                     {answered && !current ? (
                       <Check className="h-4 w-4" aria-hidden />
