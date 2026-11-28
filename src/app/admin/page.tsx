@@ -1,6 +1,6 @@
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { adminSecret, isAdmin } from "@/lib/admin-auth";
-import { getBookAssetInfo } from "@/lib/book-store";
+import { bookStorageLabel, getBookAssetInfo } from "@/lib/book-store";
 import { listAllCertificates } from "@/lib/certificates-store";
 import { ADMIN_PANELS, isAdminPanelId } from "@/lib/admin-panels";
 import { readPlatformSignerPublicKey } from "@/lib/platform-signer";
@@ -305,7 +305,7 @@ export default async function AdminPage({
               PDF importé reste hors du dossier public ; les lecteurs ne reçoivent
               que des pages rendues et filigranées.
             </Help>
-            <AdminBookUpload info={bookAsset} />
+            <AdminBookUpload info={bookAsset} storage={bookStorageLabel()} />
           </div>
         );
 

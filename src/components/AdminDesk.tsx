@@ -285,9 +285,11 @@ export function AdminLogout() {
 
 export function AdminBookUpload({
   info,
+  storage,
   canEdit = true,
 }: {
   info: BookAssetInfo | null;
+  storage: string;
   canEdit?: boolean;
 }) {
   const router = useRouter();
@@ -300,6 +302,7 @@ export function AdminBookUpload({
     <div className="mt-4 space-y-5">
       <div className="rounded-2xl border border-stone bg-white p-5">
         <p className="font-medium">Fichier source</p>
+        <p className="mt-2 text-[13px] text-ink/55">Stockage : {storage}</p>
         <p className="mt-2 text-[14px] text-ink/65">
           {info
             ? `${info.fileName} · ${(info.size / 1024 / 1024).toFixed(1)} Mo · importé le ${info.uploadedAt.slice(0, 10)}`
