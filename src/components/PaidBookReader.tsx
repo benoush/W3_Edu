@@ -261,6 +261,36 @@ function Paywall({ status, onUnlocked }: { status: BookStatus; onUnlocked: () =>
     }
   };
 
+  const restore = async () => {
+    if (!publicKey || !signMessage) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const wallet = publicKey.toBase58();
+      const nonce = crypto.randomUUID();
+      const signature = await signMessage(
+        new TextEncoder().encode(`3W-RESTORE:${wallet}:${nonce}`)
+      );
+      if (!signature) throw new Error("Signature refusée.");
+      const response = await fetch("/api/book/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          walletAddress: wallet,
+          walletSignature: bs58.encode(signature),
+          nonce,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Récupération impossible.");
+      onUnlocked();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Récupération impossible.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
       <div className="rounded-[2rem] border border-stone bg-white p-6 shadow-[0_18px_48px_rgba(16,26,20,0.07)] sm:p-10">
@@ -305,10 +335,20 @@ function Paywall({ status, onUnlocked }: { status: BookStatus; onUnlocked: () =>
           <Button variant="accent" disabled={busy || !status.hasPdf} onClick={() => void pay()}>
             {busy ? "Paiement en cours…" : "Débloquer le livre"}
           </Button>
+          <Button
+            variant="secondary"
+            disabled={busy || !publicKey || !signMessage}
+            onClick={() => void restore()}
+          >
+            J’ai déjà payé
+          </Button>
           <ButtonLink href="/examen" variant="secondary">
             Voir l’examen
           </ButtonLink>
         </div>
+        <p className="mt-3 text-[12px] text-ink/50">
+          Paiement déjà effectué mais accès perdu ? Récupérez-le avec le même wallet.
+        </p>
         <p className="mt-5 text-[13px] leading-relaxed text-ink/55">
           Aucune phrase secrète n’est demandée. Le wallet affiche la transaction
           avant signature. Le certificat reste un parcours séparé, également à

@@ -141,6 +141,10 @@ en PNG filigranés par `/api/book/page/[page]` : **le PDF brut n’est jamais
 exposé**. Le filigrane identifie le wallet en cas de fuite ; aucun lecteur web
 ne peut empêcher une capture d’écran externe.
 
+Si le cookie est perdu après un paiement réussi, le bouton « J’ai déjà payé »
+recherche la transaction sur Devnet et rétablit l’accès avec le même wallet,
+sans nouveau paiement.
+
 `BOOK_ACCESS_SECRET` permet d’utiliser une clé distincte de `ADMIN_SECRET` pour
 les jetons du livre. En son absence, `ADMIN_SECRET` est utilisé.
 
