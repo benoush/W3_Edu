@@ -3,14 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
-import {
-  Connection,
-  PublicKey,
-  SystemProgram,
-  Transaction,
-  TransactionInstruction,
-  clusterApiUrl,
-} from "@solana/web3.js";
 import bs58 from "bs58";
 import {
   ArrowLeft,
@@ -20,7 +12,6 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   List,
-  Lock,
   Search,
   ShieldCheck,
   ZoomIn,
@@ -29,30 +20,12 @@ import {
 import { Button, ButtonLink } from "./ui/Button";
 import { WalletConnectGate } from "./WalletConnectGate";
 
-interface Quote {
-  lamports: number;
-  amountUsd: number;
-  amountSol: number;
-  treasuryAddress: string;
-  solUsd: number;
-}
-
 interface BookStatus {
-  priceUsd: number;
-  quote: Quote;
+  free: boolean;
   hasPdf: boolean;
   unlocked: boolean;
   unlockedAt: string | null;
 }
-
-const MEMO_PROGRAM_ID = new PublicKey(
-  "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
-);
-
-const connection = new Connection(
-  process.env.NEXT_PUBLIC_SOLANA_RPC_URL || clusterApiUrl("devnet"),
-  "confirmed"
-);
 
 interface OutlineEntry {
   title: string;
@@ -745,83 +718,29 @@ function ProtectedReader({ status }: { status: BookStatus }) {
   );
 }
 
-function Paywall({ status, onUnlocked }: { status: BookStatus; onUnlocked: () => void }) {
-  const { publicKey, signMessage, sendTransaction } = useWallet();
+function FreeAccessGate({
+  status,
+  onUnlocked,
+}: {
+  status: BookStatus;
+  onUnlocked: () => void;
+}) {
+  const { publicKey, signMessage } = useWallet();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const pay = async () => {
-    if (!publicKey || !signMessage || !sendTransaction || !status.hasPdf) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const wallet = publicKey.toBase58();
-      const nonce = crypto.randomUUID();
-      const signedMessage = new TextEncoder().encode(
-        `3W-LIVRE:${wallet}:${nonce}`
-      );
-      const walletSignature = await signMessage(signedMessage);
-      if (!walletSignature) throw new Error("Signature refusée.");
-
-      const memo = `3W-BOOK:${wallet}:${nonce}`;
-      const transaction = new Transaction().add(
-        SystemProgram.transfer({
-          fromPubkey: publicKey,
-          toPubkey: new PublicKey(status.quote.treasuryAddress),
-          lamports: status.quote.lamports,
-        }),
-        new TransactionInstruction({
-          programId: MEMO_PROGRAM_ID,
-          keys: [],
-          data: new TextEncoder().encode(memo) as unknown as Buffer,
-        })
-      );
-      transaction.feePayer = publicKey;
-      const { blockhash, lastValidBlockHeight } =
-        await connection.getLatestBlockhash("confirmed");
-      transaction.recentBlockhash = blockhash;
-
-      const txSignature = await sendTransaction(transaction, connection, {
-        preflightCommitment: "confirmed",
-      });
-      const confirmation = await connection.confirmTransaction(
-        { signature: txSignature, blockhash, lastValidBlockHeight },
-        "confirmed"
-      );
-      if (confirmation.value.err) throw new Error("Transaction non confirmée.");
-
-      const response = await fetch("/api/book/unlock", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          walletAddress: wallet,
-          walletSignature: bs58.encode(walletSignature),
-          txSignature,
-          nonce,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Déblocage impossible.");
-      onUnlocked();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Paiement impossible.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const restore = async () => {
-    if (!publicKey || !signMessage) return;
+  const open = async () => {
+    if (!publicKey || !signMessage || !status.hasPdf) return;
     setBusy(true);
     setError(null);
     try {
       const wallet = publicKey.toBase58();
       const nonce = crypto.randomUUID();
       const signature = await signMessage(
-        new TextEncoder().encode(`3W-RESTORE:${wallet}:${nonce}`)
+        new TextEncoder().encode(`3W-FREE:${wallet}:${nonce}`)
       );
       if (!signature) throw new Error("Signature refusée.");
-      const response = await fetch("/api/book/restore", {
+      const response = await fetch("/api/book/free-access", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -830,47 +749,30 @@ function Paywall({ status, onUnlocked }: { status: BookStatus; onUnlocked: () =>
           nonce,
         }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Récupération impossible.");
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Accès impossible.");
       onUnlocked();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Récupération impossible.");
+      setError(err instanceof Error ? err.message : "Accès impossible.");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <div className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
       <div className="rounded-[2rem] border border-stone bg-white p-6 shadow-[0_18px_48px_rgba(16,26,20,0.07)] sm:p-10">
-        <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.12em] text-ink/50">
-          <Lock className="h-4 w-4" />
-          LIVRE · ACCÈS PAYANT
-        </div>
-        <h1 className="mt-5 max-w-[18ch] font-display text-4xl font-semibold sm:text-5xl">
-          3W, UN BITCOIN
-        </h1>
-        <p className="mt-5 max-w-[62ch] text-ink/70">
-          Le livre se débloque à partir de 5 dollars en SOL sur Solana Devnet.
-          Le paiement est vérifié on-chain avant l’ouverture du lecteur.
+        <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-sage-deep">
+          Livre · accès gratuit
         </p>
-
-        <div className="mt-8 grid gap-6 sm:grid-cols-3">
-          <div>
-            <p className="text-[13px] text-ink/55">Prix</p>
-            <p className="mt-1 font-display text-2xl font-semibold">5 USD</p>
-          </div>
-          <div>
-            <p className="text-[13px] text-ink/55">Montant</p>
-            <p className="mt-1 font-display text-2xl font-semibold">
-              {status.quote.amountSol} SOL
-            </p>
-          </div>
-          <div>
-            <p className="text-[13px] text-ink/55">Réseau</p>
-            <p className="mt-1 font-display text-2xl font-semibold">Devnet</p>
-          </div>
-        </div>
+        <h1 className="mt-5 max-w-[16ch] font-display text-4xl font-semibold sm:text-5xl">
+          Web3EduFr
+        </h1>
+        <p className="mt-5 max-w-[60ch] text-ink/70">
+          Le livre est ouvert à tous. Une simple signature du wallet pose le
+          cookie de lecture et le filigrane : aucune transaction, aucun SOL,
+          aucun paiement.
+        </p>
 
         {!status.hasPdf && (
           <p className="mt-6 rounded-2xl border border-amber/40 bg-amber-soft p-4 text-[14px]">
@@ -881,27 +783,19 @@ function Paywall({ status, onUnlocked }: { status: BookStatus; onUnlocked: () =>
         {error && <p className="mt-6 text-revoked">{error}</p>}
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button variant="accent" disabled={busy || !status.hasPdf} onClick={() => void pay()}>
-            {busy ? "Paiement en cours…" : "Débloquer le livre"}
-          </Button>
           <Button
-            variant="secondary"
-            disabled={busy || !publicKey || !signMessage}
-            onClick={() => void restore()}
+            variant="accent"
+            disabled={busy || !status.hasPdf}
+            onClick={() => void open()}
           >
-            J’ai déjà payé
+            {busy ? "Ouverture…" : "Lire le livre gratuitement"}
           </Button>
           <ButtonLink href="/examen" variant="secondary">
             Voir l’examen
           </ButtonLink>
         </div>
-        <p className="mt-3 text-[12px] text-ink/50">
-          Paiement déjà effectué mais accès perdu ? Récupérez-le avec le même wallet.
-        </p>
-        <p className="mt-5 text-[13px] leading-relaxed text-ink/55">
-          Aucune phrase secrète n’est demandée. Le wallet affiche la transaction
-          avant signature. Le certificat reste un parcours séparé, également à
-          5 dollars, délivré seulement après 9 bonnes réponses sur 10.
+        <p className="mt-4 text-[12px] text-ink/50">
+          Le certificat reste un parcours séparé, avec son propre examen.
         </p>
       </div>
     </div>
@@ -948,7 +842,7 @@ function BookExperience() {
   if (status.unlocked && status.hasPdf) {
     return <ProtectedReader status={status} />;
   }
-  return <Paywall status={status} onUnlocked={() => void load()} />;
+  return <FreeAccessGate status={status} onUnlocked={() => void load()} />;
 }
 
 export function PaidBookReader() {

@@ -367,7 +367,7 @@ export function AdminBookUpload({
               });
               const data = await response.json();
               if (!response.ok) throw new Error(data.error || "Import impossible.");
-              setMessage("PDF importé. Le lecteur payant est actif.");
+              setMessage("PDF importé. Le lecteur gratuit est actif.");
               setFile(null);
               router.refresh();
             } catch (err) {

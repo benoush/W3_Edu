@@ -11,7 +11,7 @@ export default async function LivrePage() {
     getBookAssetInfo(),
   ]);
 
-  // Dès que le PDF est importé dans l'administration, le lecteur payant prend
+  // Dès que le PDF est importé dans l'administration, le lecteur gratuit prend
   // le relais du rendu de démonstration en blocs de synthèse.
   if (bookAsset) return <PaidBookReader />;
 

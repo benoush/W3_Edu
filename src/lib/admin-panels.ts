@@ -22,7 +22,7 @@ export const ADMIN_PANELS = [
   {
     id: "book",
     label: "Livre",
-    description: "Import du PDF et accès payant au lecteur.",
+    description: "Import du PDF et accès gratuit au lecteur.",
   },
   {
     id: "session",
