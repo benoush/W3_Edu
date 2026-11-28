@@ -205,7 +205,7 @@ export function HomeGate() {
               Votre espace 3W
             </p>
             <h1 className="home-rise mt-5 max-w-[16ch] text-3xl sm:text-4xl">
-              Reprendre 3W, UN BITCOIN
+              Web3EduFr
             </h1>
             <p className="mt-4 max-w-[48ch] text-[15px] text-ink/70 sm:text-base">
               Poursuivez votre lecture ou reprenez le quiz d&apos;orientation là

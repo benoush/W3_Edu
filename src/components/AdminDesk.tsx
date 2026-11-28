@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui/Button";
 import { Field } from "./ui/Field";
@@ -285,9 +285,11 @@ export function AdminLogout() {
 
 export function AdminBookUpload({
   info,
+  storage,
   canEdit = true,
 }: {
   info: BookAssetInfo | null;
+  storage: string;
   canEdit?: boolean;
 }) {
   const router = useRouter();
@@ -295,16 +297,50 @@ export function AdminBookUpload({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  // KV est cohérent à terme : un import peut mettre jusqu'à 60 s à apparaître
+  // selon la région. On revérifie seul plutôt que d'afficher « aucun PDF ».
+  useEffect(() => {
+    if (info || !storage.includes("durable")) return;
+    let attempts = 0;
+    setChecking(true);
+    const timer = window.setInterval(async () => {
+      attempts += 1;
+      try {
+        const response = await fetch("/api/book/status", { cache: "no-store" });
+        const data = (await response.json()) as { hasPdf?: boolean };
+        if (data.hasPdf) {
+          window.clearInterval(timer);
+          router.refresh();
+          return;
+        }
+      } catch {
+        // Un essai ultérieur suffit.
+      }
+      if (attempts >= 9) {
+        window.clearInterval(timer);
+        setChecking(false);
+      }
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [info, router, storage]);
 
   return (
     <div className="mt-4 space-y-5">
       <div className="rounded-2xl border border-stone bg-white p-5">
         <p className="font-medium">Fichier source</p>
+        <p className="mt-2 text-[13px] text-ink/55">Stockage : {storage}</p>
         <p className="mt-2 text-[14px] text-ink/65">
           {info
             ? `${info.fileName} · ${(info.size / 1024 / 1024).toFixed(1)} Mo · importé le ${info.uploadedAt.slice(0, 10)}`
             : "Aucun PDF importé. Le lecteur public affiche encore la démonstration."}
         </p>
+        {!info && checking && (
+          <p className="mt-2 text-[12px] text-ink/50">
+            Propagation KV en cours : cette section se vérifie toute seule pendant environ 60 s.
+          </p>
+        )}
         {info?.pageCount != null && (
           <p className="mt-1 text-[13px] text-ink/55">
             {info.pageCount} page{info.pageCount > 1 ? "s" : ""} détectée
@@ -347,7 +383,7 @@ export function AdminBookUpload({
             type="file"
             accept="application/pdf,.pdf"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            hint="30 Mo maximum. Le fichier reste hors du dossier public."
+            hint="30 Mo maximum. Fichier privé ; propagation jusqu’à 60 s selon le stockage."
             required
           />
           {error && <p className="text-revoked">{error}</p>}
@@ -363,10 +399,11 @@ export function AdminBookUpload({
       )}
 
       <p className="max-w-[62ch] text-[13px] leading-relaxed text-ink/55">
-        Le PDF est stocké hors du dossier public. Les lecteurs ne reçoivent que
-        des pages rendues et filigranées, jamais le fichier source. Sur Vercel,
-        ce stockage reste éphémère : prévoir un stockage durable avant une mise
-        en production à grande échelle.
+        Le PDF est stocké hors du dossier public : Cloudflare KV quand il est
+        configuré, sinon R2 ou le dossier local temporaire. Les lecteurs ne
+        reçoivent que des pages rendues et filigranées, jamais le fichier source.
+        Après un import, la propagation peut prendre jusqu’à 60 secondes ; le
+        panneau se vérifie automatiquement pendant ce temps.
       </p>
     </div>
   );
