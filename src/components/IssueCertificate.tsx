@@ -116,7 +116,7 @@ export function IssueCertificate() {
     setConfirm(false);
     try {
       const certificateId = makeClientCertId();
-      const examDate = new Date().toISOString().slice(0, 10);
+      const examDate = (stored.passedAt ?? new Date().toISOString()).slice(0, 10);
       const message = buildCanonicalCertificateMessage({
         certificateId,
         type: "livre",
@@ -148,7 +148,15 @@ export function IssueCertificate() {
         }),
       });
       const prepData = await prepared.json();
-      if (!prepared.ok) throw new Error(prepData.error || "Préparation impossible.");
+      if (!prepared.ok) {
+        const apiError = prepData.error || "Préparation impossible.";
+        throw new Error(
+          prepared.status === 403 &&
+            apiError.includes("Réussite à l'examen requise")
+            ? "Votre autorisation d'examen est obsolète. Repassez l'examen du livre, puis réessayez."
+            : apiError
+        );
+      }
       if (!prepData.chain?.transaction || !prepData.chain.certificateAddress) {
         throw new Error("Le programme de certificat n'a pas préparé la transaction.");
       }
@@ -269,6 +277,11 @@ export function IssueCertificate() {
           {error && (
             <p className="text-revoked" role="alert">
               {error}{" "}
+              {error.includes("Repassez l'examen") && (
+                <ButtonLink href="/examen" className="underline">
+                  Repasser l&apos;examen
+                </ButtonLink>
+              )}{" "}
               <button type="button" className="underline" onClick={() => setError(null)}>
                 Réessayer
               </button>

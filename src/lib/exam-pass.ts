@@ -6,6 +6,7 @@ export interface StoredExamPass {
   totalQuestions: number;
   passingScore: number;
   passToken?: string;
+  passedAt?: string;
   passed: boolean;
 }
 

@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
 
     const passed = score >= EXAM_PASSING_SCORE;
     let passToken: string | undefined;
+    let passedAt: string | undefined;
 
     if (passed) {
       const passRecord = await createExamPass({
@@ -57,6 +58,7 @@ export async function POST(req: NextRequest) {
         score,
         totalQuestions,
       });
+      passedAt = passRecord.passedAt;
       passToken =
         createSignedExamPass({
           walletAddress,
@@ -72,6 +74,7 @@ export async function POST(req: NextRequest) {
       passingScore: EXAM_PASSING_SCORE,
       passed,
       passToken,
+      passedAt,
       themeBreakdown: Object.entries(themeStats).map(([theme, stats]) => ({
         theme,
         ...stats,
