@@ -28,6 +28,8 @@ const STATUS_ISSUED: u8 = 2;
 const STATUS_REVOKED: u8 = 3;
 const KIND_LIVRE: u8 = 0;
 const KIND_ECOLE: u8 = 1;
+const DEFAULT_MIN_SCORE: u8 = 9;
+const DEFAULT_TOTAL_QUESTIONS: u8 = 10;
 
 const ERR_SCORE: u32 = 1;
 const ERR_AUTHORITY: u32 = 2;
@@ -51,6 +53,7 @@ fn process_instruction(
         4 => countersign(program_id, accounts),
         5 => pay_school(program_id, accounts),
         6 => revoke(program_id, accounts),
+        7 => set_min_score(program_id, accounts, rest),
         _ => Err(ProgramError::InvalidInstructionData),
     }
 }
@@ -78,7 +81,7 @@ fn initialize(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Pro
     raw[1..33].copy_from_slice(authority.key.as_ref());
     raw[33..65].copy_from_slice(treasury.key.as_ref());
     raw[65..73].copy_from_slice(&price.to_le_bytes());
-    raw[73] = 28;
+    raw[73] = DEFAULT_MIN_SCORE;
     raw[74] = bump;
     Ok(())
 }
@@ -94,6 +97,25 @@ fn set_price(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Prog
     require_authority(config, authority.key)?;
     let mut raw = config.try_borrow_mut_data()?;
     raw[65..73].copy_from_slice(&price.to_le_bytes());
+    Ok(())
+}
+
+/// Met à jour le score minimum sans recréer le compte de configuration.
+/// Données : [7, min_score]. Autorité uniquement.
+fn set_min_score(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramResult {
+    let mut rest = data;
+    let min_score = read_u8(&mut rest)?;
+    if min_score == 0 || min_score > DEFAULT_TOTAL_QUESTIONS {
+        return Err(ProgramError::Custom(ERR_SCORE));
+    }
+    let authority = acc(accounts, 0)?;
+    let config = acc(accounts, 1)?;
+    if !authority.is_signer {
+        return Err(ProgramError::MissingRequiredSignature);
+    }
+    require_config(program_id, config)?;
+    require_authority(config, authority.key)?;
+    config.try_borrow_mut_data()?[73] = min_score;
     Ok(())
 }
 

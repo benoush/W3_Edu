@@ -8,10 +8,10 @@ Prix, dans les deux cas : **5 dollars, payés en SOL**, au moment de l'émission
 
 ## Cas 1. Le lecteur du livre
 
-La personne a lu *3W, UN BITCOIN* sur la plateforme, en lecture seule. À la fin, elle passe un quiz de **30 questions** sur la sécurité, la finance décentralisée et le Web3.
+La personne a lu *3W, UN BITCOIN* sur la plateforme, en lecture seule. À la fin, elle passe un quiz de **10 questions** sur la sécurité, la finance décentralisée et le Web3.
 
 - Une seule bonne réponse par question.
-- Réussite : **au moins 28 bonnes réponses sur 30**. En dessous, c'est un échec.
+- Réussite : **au moins 9 bonnes réponses sur 10**. En dessous, c'est un échec.
 - Elle peut relire le livre et repasser l'examen. Le paiement n'est demandé qu'après la réussite, pour établir le certificat, pas pour tenter l'examen.
 - Le certificat indique le score, la date, et l'intitulé : lecture et examen de *3W, UN BITCOIN*.
 
@@ -53,7 +53,7 @@ La page `/verifier` reste la preuve. On y colle l'identifiant. Elle affiche les 
 ## Ce que les devs branchent
 
 1. L'examen du livre n'est proposé qu'après la lecture, pas après le quiz d'orientation.
-2. Le score est calculé sur 30. Le bouton « Établir le certificat » n'apparaît qu'à partir de 28 bonnes réponses.
+2. Le score est calculé sur 10. Le bouton « Établir le certificat » n'apparaît qu'à partir de 9 bonnes réponses.
 3. Ce bouton ouvre le paiement de 5 dollars en SOL, depuis le wallet déjà connecté.
 4. L'apprenant signe le résumé du certificat avec ce wallet. Pour une école, le formateur signe aussi, avec son wallet.
 5. Ensuite seulement, la transaction est envoyée et le PDF devient téléchargeable.

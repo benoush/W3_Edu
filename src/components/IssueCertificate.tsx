@@ -5,7 +5,11 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Loader2 } from "lucide-react";
 import { sendCertificateTransaction } from "@/lib/w3-cert";
 import { readExamPass } from "@/lib/exam-pass";
-import { EXAM_PREVIEW } from "@/lib/exam-settings";
+import {
+  EXAM_PASSING_SCORE,
+  EXAM_PREVIEW,
+  EXAM_QUESTION_LIMIT,
+} from "@/lib/exam-settings";
 import { shortenAddress } from "@/lib/format";
 import {
   buildCanonicalCertificateMessage,
@@ -64,7 +68,8 @@ export function IssueCertificate() {
         <h1>Mode aperçu</h1>
         <p className="mt-4">
           L&apos;émission on-chain est désactivée : le programme Solana exige
-          28/30. Le rendu du certificat est visible sans paiement ni transaction.
+          {EXAM_PASSING_SCORE}/{EXAM_QUESTION_LIMIT}. Le rendu du certificat est
+          visible sans paiement ni transaction.
         </p>
         <ButtonLink href="/apercu-certificat" variant="accent" className="mt-8">
           Voir l&apos;aperçu du certificat
@@ -86,7 +91,8 @@ export function IssueCertificate() {
         <h1>Pas encore de certificat</h1>
         <p className="mt-4">
           Passez l&apos;examen du livre pour en obtenir un. Le bouton
-          n&apos;apparaît qu&apos;à partir de 28 sur 30.
+          n&apos;apparaît qu&apos;à partir de {EXAM_PASSING_SCORE} sur{" "}
+          {EXAM_QUESTION_LIMIT}.
         </p>
         <ButtonLink href="/examen" className="mt-8">
           Passer l&apos;examen

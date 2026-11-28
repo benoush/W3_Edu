@@ -7,6 +7,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronDown } from "lucide-react";
 import type { CourseCatalogueData } from "@/lib/content-loader";
 import { BOOK_CHAPTERS } from "@/lib/book-content";
+import { EXAM_PASSING_SCORE, EXAM_QUESTION_LIMIT } from "@/lib/exam-settings";
 import { usePlatform } from "./SolanaWalletProvider";
 import { useWalletUi } from "./shell/wallet-ui";
 import { Button } from "./ui/Button";
@@ -198,8 +199,8 @@ export function BookReader({
                     Lecture terminée
                   </p>
                   <p>
-                    Les sept blocs sont lus. L&apos;examen compte 30 questions.
-                    28 bonnes réponses ouvrent le certificat.
+                    Les sept blocs sont lus. L&apos;examen compte {EXAM_QUESTION_LIMIT} questions.
+                    {EXAM_PASSING_SCORE} bonnes réponses ouvrent le certificat.
                   </p>
                   <Button className="mt-6" onClick={() => router.push("/examen")}>
                     Passer l&apos;examen

@@ -90,7 +90,7 @@ export const BOOK_CHAPTERS: BookChapterSection[] = [
       "Pour les créateurs, écoles et organismes, un NFT non-transférable (Soulbound) permet de prouver publiquement un droit ou une réussite sans possibilité de cession frauduleuse.",
     ],
     encadrePratique:
-      "Exemple concret : le certificat délivré sur cette plateforme après réussite à l'examen (28/30) ou via une école partenaire est vérifiable publiquement sur /verifier.",
+      "Exemple concret : le certificat délivré sur cette plateforme après réussite à l'examen (9/10) ou via une école partenaire est vérifiable publiquement sur /verifier.",
   },
   {
     id: "ch-10-12",
@@ -118,9 +118,9 @@ export const BOOK_CHAPTERS: BookChapterSection[] = [
       "Check-list avant d'envoyer des fonds : vérifier l'adresse caractère par caractère (début et fin), vérifier le réseau sélectionné, et s'assurer que personne ne vous presse.",
       "Séparer ses usages : un wallet dédié au quotidien / tests et un stockage hors ligne pour les réserves importantes.",
       "Toujours relier les bases du Web3 à son métier d'origine (droit, finance, commerce, design, informatique, communication…) plutôt que de chercher un gain rapide.",
-      "Une fois ces 7 blocs maîtrisés, vous pouvez passer gratuitement l'examen officiel du livre (30 questions, 28 bonnes réponses requises pour débloquer l'émission du certificat à 5 $ en SOL).",
+      "Une fois ces 7 blocs maîtrisés, vous pouvez passer gratuitement l'examen officiel du livre (10 questions, 9 bonnes réponses requises pour débloquer l'émission du certificat à 5 $ en SOL).",
     ],
     encadrePratique:
-      "Félicitations ! Une fois tous les chapitres lus, l'examen de 30 questions de « 3W, UN BITCOIN » est débloqué.",
+      "Félicitations ! Une fois tous les chapitres lus, l'examen de 10 questions de « 3W, UN BITCOIN » est débloqué.",
   },
 ];

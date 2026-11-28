@@ -8,7 +8,7 @@ Nous construisons une plateforme d'orientation. La personne répond à un quiz d
 
 Les bases sont dans le livre *3W, UN BITCOIN*, en lecture seule, parce qu'il est en vente. Autour, des leçons courtes : tokenisation, tokenomics, stablecoins, risques de la finance décentralisée, DAO. Chaque leçon se termine par des cours déjà choisis, en français quand il en existe, en anglais sinon.
 
-Le quiz d'orientation ne donne pas de certificat. Le certificat se paie 5 dollars en SOL, dans deux cas. Le lecteur du livre passe 30 questions sur la sécurité, la finance décentralisée et le Web3, et il lui faut au moins 28 bonnes réponses sur 30. Une école du numérique certifie ses apprenants en fin de formation : le formateur et l'apprenant signent, et le fichier se télécharge pour un CV ou LinkedIn. Une page publique montre la transaction.
+Le quiz d'orientation ne donne pas de certificat. Le certificat se paie 5 dollars en SOL, dans deux cas. Le lecteur du livre passe 10 questions sur la sécurité, la finance décentralisée et le Web3, et il lui faut au moins 9 bonnes réponses sur 10. Une école du numérique certifie ses apprenants en fin de formation : le formateur et l'apprenant signent, et le fichier se télécharge pour un CV ou LinkedIn. Une page publique montre la transaction.
 
 Le modèle tient en trois offres. Le quiz, le livre et les leçons ouvrent la porte. Le certificat est à 5 dollars en SOL. Une consultation aide une entreprise à garder une réserve pour ses paiements, ou à voir si un emprunt garanti par des crypto-actifs remplace un dossier bancaire, sans lui promettre un crédit sans risque. Le livre reste vendu à part.
 

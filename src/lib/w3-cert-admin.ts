@@ -9,6 +9,7 @@ import {
   buildIssueBookIx,
   buildPaySchoolIx,
   buildRevokeIx,
+  buildSetMinScoreIx,
   buildSetPriceIx,
   certificatePda,
   configPda,
@@ -64,6 +65,34 @@ export async function initializeConfig(lamports: number): Promise<string> {
       treasury,
       rentPayer: authority.publicKey,
       lamports,
+    })
+  );
+  transaction.sign(authority);
+  const signature = await connection.sendRawTransaction(transaction.serialize());
+  await connection.confirmTransaction(
+    { signature, blockhash, lastValidBlockHeight },
+    "confirmed"
+  );
+  return signature;
+}
+
+/** Change le score minimum requis sur la configuration existante. */
+export async function setMinScore(minScore: number): Promise<string> {
+  if (!Number.isInteger(minScore) || minScore < 1 || minScore > 10) {
+    throw new Error("Le score minimum doit être un entier entre 1 et 10.");
+  }
+  const authority = await getPlatformSignerKeypair();
+  const connection = devnetConnection();
+  const { blockhash, lastValidBlockHeight } =
+    await connection.getLatestBlockhash("confirmed");
+  const transaction = new Transaction({
+    feePayer: authority.publicKey,
+    blockhash,
+    lastValidBlockHeight,
+  }).add(
+    buildSetMinScoreIx({
+      authority: authority.publicKey,
+      minScore,
     })
   );
   transaction.sign(authority);
