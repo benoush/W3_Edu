@@ -51,7 +51,12 @@ function ProtectedReader({ status }: { status: BookStatus }) {
     let active = true;
     fetch("/api/book/meta", { cache: "no-store" })
       .then(async (response) => {
-        if (!response.ok) throw new Error("Métadonnées indisponibles.");
+        if (!response.ok) {
+          const data = (await response.json().catch(() => null)) as
+            | { error?: string }
+            | null;
+          throw new Error(data?.error || "Métadonnées indisponibles.");
+        }
         return response.json() as Promise<{ pageCount: number }>;
       })
       .then((data) => {
