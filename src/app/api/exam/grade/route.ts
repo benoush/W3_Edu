@@ -4,8 +4,7 @@ import {
   createExamPass,
   isValidSolanaAddress,
 } from "@/lib/certificates-store";
-
-const PASSING_SCORE = 28;
+import { EXAM_PASSING_SCORE } from "@/lib/exam-settings";
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,7 +47,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const passed = score >= PASSING_SCORE;
+    const passed = score >= EXAM_PASSING_SCORE;
     let passToken: string | undefined;
 
     if (passed) {
@@ -63,7 +62,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       score,
       totalQuestions,
-      passingScore: PASSING_SCORE,
+      passingScore: EXAM_PASSING_SCORE,
       passed,
       passToken,
       themeBreakdown: Object.entries(themeStats).map(([theme, stats]) => ({

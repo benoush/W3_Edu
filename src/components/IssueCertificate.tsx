@@ -5,6 +5,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Loader2 } from "lucide-react";
 import { sendCertificateTransaction } from "@/lib/w3-cert";
 import { readExamPass } from "@/lib/exam-pass";
+import { EXAM_PREVIEW } from "@/lib/exam-settings";
 import { shortenAddress } from "@/lib/format";
 import {
   buildCanonicalCertificateMessage,
@@ -56,6 +57,21 @@ export function IssueCertificate() {
       })
       .catch(() => setError("Impossible de charger le cours du SOL."));
   }, []);
+
+  if (EXAM_PREVIEW) {
+    return (
+      <div className="max-w-[680px]">
+        <h1>Mode aperçu</h1>
+        <p className="mt-4">
+          L&apos;émission on-chain est désactivée : le programme Solana exige
+          28/30. Le rendu du certificat est visible sans paiement ni transaction.
+        </p>
+        <ButtonLink href="/apercu-certificat" variant="accent" className="mt-8">
+          Voir l&apos;aperçu du certificat
+        </ButtonLink>
+      </div>
+    );
+  }
 
   if (!connected || !publicKey) {
     return (

@@ -16,6 +16,7 @@ import {
   type CertificateRecord,
 } from "@/lib/certificates-store";
 import { uploadCertificateToIrys } from "@/lib/irys-uploader";
+import { EXAM_PASSING_SCORE, EXAM_PREVIEW } from "@/lib/exam-settings";
 import { getCertificateSolQuote } from "@/lib/sol-price";
 import {
   buildCanonicalCertificateMessage,
@@ -43,6 +44,15 @@ function resolveBaseUrl(req: NextRequest): string | undefined {
 
 export async function POST(req: NextRequest) {
   try {
+    if (EXAM_PREVIEW) {
+      return NextResponse.json(
+        {
+          error:
+            "Mode aperçu : aucune transaction ni aucun certificat n'est émis. Ouvre /apercu-certificat pour voir le rendu.",
+        },
+        { status: 503 }
+      );
+    }
     const body = await req.json();
     const type = body?.type === "ecole" ? "ecole" : "livre";
     const baseUrl = resolveBaseUrl(req);
@@ -83,11 +93,14 @@ export async function POST(req: NextRequest) {
       }
 
       const pass = await getExamPassByToken(passToken);
-      if (!pass || pass.walletAddress !== walletAddress || pass.score < 28) {
+      if (
+        !pass ||
+        pass.walletAddress !== walletAddress ||
+        pass.score < EXAM_PASSING_SCORE
+      ) {
         return NextResponse.json(
           {
-            error:
-              "Réussite à l'examen requise : au moins 28 bonnes réponses sur 30 sont nécessaires avant d'établir le certificat.",
+            error: `Réussite à l'examen requise : au moins ${EXAM_PASSING_SCORE} bonnes réponses sur ${pass?.totalQuestions ?? 30} sont nécessaires avant d'établir le certificat.`,
           },
           { status: 403 }
         );
