@@ -129,21 +129,20 @@ wallet. Une fois connecté :
 - écriture du prix (en lamports) via l’autorité du programme ;
 - liste des certificats du registre local, confrontés à leur compte on-chain ;
 - révocation d’un certificat émis, avec signature serveur par l’autorité ;
-- import du PDF du livre, qui active le lecteur payant sur `/livre`.
+- import du PDF du livre, qui active le lecteur gratuit sur `/livre`.
 
-### Livre payant
+### Livre en accès gratuit
 
-Dès qu’un PDF est importé depuis le panneau « Livre », `/livre` affiche un
-paywall : 5 USD en SOL sur Devnet. Le wallet signe un nonce, la transaction
-vérifie le montant reçu par la trésorerie et le mémo `3W-BOOK:<wallet>:<nonce>`,
-puis le serveur pose un cookie signé `w3_book` (30 jours). Les pages sont servies
-en PNG filigranés par `/api/book/page/[page]` : **le PDF brut n’est jamais
-exposé**. Le filigrane identifie le wallet en cas de fuite ; aucun lecteur web
-ne peut empêcher une capture d’écran externe.
+Dès qu’un PDF est importé depuis le panneau « Livre », `/livre` propose une
+ouverture gratuite : le wallet signe un nonce `3W-FREE:<wallet>:<nonce>` (aucune
+transaction, aucun SOL), puis le serveur pose un cookie signé `w3_book`
+(30 jours). Les pages sont servies en PNG filigranés par
+`/api/book/page/[page]` : **le PDF brut n’est jamais exposé**. Le filigrane
+identifie le wallet en cas de fuite ; aucun lecteur web ne peut empêcher une
+capture d’écran externe.
 
-Si le cookie est perdu après un paiement réussi, le bouton « J’ai déjà payé »
-recherche la transaction sur Devnet et rétablit l’accès avec le même wallet,
-sans nouveau paiement.
+Si le cookie est perdu, il suffit de signer à nouveau avec le même wallet pour
+récupérer l’accès, sans paiement ni recherche de transaction.
 
 `BOOK_ACCESS_SECRET` permet d’utiliser une clé distincte de `ADMIN_SECRET` pour
 les jetons du livre. En son absence, `ADMIN_SECRET` est utilisé.

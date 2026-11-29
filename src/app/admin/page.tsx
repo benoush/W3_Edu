@@ -300,8 +300,8 @@ export default async function AdminPage({
         return (
           <div className="space-y-6">
             <Help>
-              Le livre est un parcours payant distinct du certificat : 5 dollars
-              en SOL sur Devnet, vérifiés on-chain avant ouverture du lecteur. Le
+              Le livre est en accès gratuit, distinct du certificat : une simple
+              signature du wallet ouvre le lecteur, sans transaction ni SOL. Le
               PDF importé reste hors du dossier public ; les lecteurs ne reçoivent
               que des pages rendues et filigranées.
             </Help>

@@ -13,7 +13,7 @@ const LINKS = [
   { href: "/livre", label: "Livre" },
   { href: "/lecons", label: "Leçons" },
   { href: "/entreprises", label: "Entreprises" },
-  { href: "/verifier", label: "Vérifier" },
+  { href: "/verifier", label: "CERTIFICAT" },
 ];
 
 export function Navbar({
@@ -94,7 +94,7 @@ export function Navbar({
 
         {mode === "connect" && (
           <Link href="/verifier" className="ml-auto mr-2 rounded-full px-3 py-2 text-[15px]">
-            Vérifier
+            CERTIFICAT
           </Link>
         )}
 
