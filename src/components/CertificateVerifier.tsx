@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   CheckCircle2,
+  Clock3,
+  FileBadge,
   FileDown,
   Loader2,
   Search,
@@ -76,7 +78,49 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
   const revoked = Boolean(result?.verification.revoked);
 
   return (
-    <section className="grid gap-6 pb-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <>
+      <section id="certificat" className="pb-8">
+        <div className="flex flex-col gap-6 rounded-[2rem] border border-stone bg-white/90 p-6 shadow-[0_12px_36px_rgba(16,26,20,0.05)] sm:p-8 lg:flex-row lg:items-stretch">
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">
+              Espace certificat
+            </p>
+            <h1 className="mt-2 font-display text-3xl sm:text-4xl">Certificat</h1>
+            <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-ink/70">
+              Deux parcours distincts : préparer la délivrance d’un certificat
+              en tant que centre de formation, ou vérifier un certificat déjà
+              établi.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-amber/40 bg-amber-soft p-5 lg:w-[min(100%,460px)]">
+            <div className="flex items-start justify-between gap-3">
+              <p className="flex items-center gap-2 font-display text-xl font-semibold">
+                <FileBadge
+                  className="h-5 w-5 shrink-0 text-sage-deep"
+                  aria-hidden
+                />
+                Délivrer un certificat
+              </p>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber/40 bg-white/70 px-2.5 py-1 text-[11px] font-medium text-ink/65">
+                <Clock3 className="h-3 w-3" aria-hidden />
+                À venir
+              </span>
+            </div>
+            <p className="mt-3 text-[14px] leading-relaxed text-ink/70">
+              Fonctionnalité à venir, réservée aux responsables de centres de
+              formation. Ils fourniront une preuve de profession contenant une
+              preuve de l’enregistrement officiel de l’école ou du centre de
+              formation légalement reconnu, avant de pouvoir débloquer
+              l’autorisation de délivrer des certificats.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="verifier-certificat"
+        className="grid gap-6 pb-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+      >
       <div className="rounded-[2rem] border border-sage/30 bg-gradient-to-br from-sage/20 via-paper to-amber/15 p-6 sm:p-8 lg:p-10">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/75 text-sage-deep shadow-sm">
           <ShieldCheck className="h-6 w-6" aria-hidden />
@@ -84,9 +128,9 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
         <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">
           Registre public
         </p>
-        <h1 className="mt-2 max-w-[16ch] text-3xl sm:text-4xl">
+        <h2 className="mt-2 max-w-[16ch] text-3xl sm:text-4xl">
           Vérifier un certificat
-        </h1>
+        </h2>
         <p className="mt-4 max-w-[48ch] text-[15px] leading-relaxed text-ink/70">
           Confirmez l&apos;authenticité d&apos;un certificat et consultez les
           informations qui sont publiquement vérifiables.
@@ -307,5 +351,6 @@ export function CertificateVerifier({ initialId }: { initialId?: string }) {
         </div>
       </div>
     </section>
+    </>
   );
 }
